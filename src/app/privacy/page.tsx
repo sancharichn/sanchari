@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "What the Sanchari website keeps about you, why, and who can see it.",
 };
 
-const UPDATED = "8 October 2026";
+const UPDATED = "14 November 2026";
 
 const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
@@ -93,6 +93,14 @@ export default function PrivacyPage() {
             </li>
             <li>Notes you write on the Feedback page, with your rating.</li>
             <li>
+              In the{" "}
+              <Link className={linkClass} href="/planner">
+                trip planner
+              </Link>
+              : trips you propose, places you add, the proposals you say you&apos;re in for, and what you write in their
+              discussions.
+            </li>
+            <li>
               When you register with family: each accompanying person&apos;s name, age, relationship to you and optional blood group;
               the number of people in your registration; and your permission and parental-supervision confirmations.
               These details are visible only to you and organisers and are included in the organiser&apos;s trip roster.
@@ -135,6 +143,11 @@ export default function PrivacyPage() {
               <strong className="font-semibold text-mist">Everyone</strong>, signed in or not, can read notes from the
               Feedback page and the trip feedback quotes organisers picked (only from people who allowed it), with the
               writer&apos;s first name and the date. Anonymous quotes say &ldquo;A traveller&rdquo;.
+            </li>
+            <li>
+              <strong className="font-semibold text-mist">Everyone</strong> can also read the trip planner: each
+              proposal shows the first names of the person who proposed it, the people who are in and those who wrote
+              in its discussion.
             </li>
           </List>
         </Section>
