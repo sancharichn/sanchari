@@ -101,6 +101,16 @@ export const commentSchema = z.object({
   body: z.string().trim().min(2, "Write a little more.").max(1000, "Keep it under 1,000 characters."),
 });
 
+export const organiserUpdateSchema = z.object({
+  status: z.enum(PROPOSAL_STATUSES, { errorMap: () => ({ message: "Pick a status." }) }),
+  organiserNote: z
+    .string()
+    .trim()
+    .max(1000, "Keep the note under 1,000 characters.")
+    .optional()
+    .transform((v) => (v ? v : null)),
+});
+
 export type ProposalInput = z.input<typeof proposalSchema>;
 
 function daysBetween(a: string, b: string) {

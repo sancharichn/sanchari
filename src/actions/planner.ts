@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { withAudit } from "@/lib/action-audit";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { fromDateInputValue } from "@/lib/format";
-import { commentSchema, placeKey, placeSchema, proposalSchema } from "@/lib/planner";
+import { MONTHS, commentSchema, organiserUpdateSchema, placeKey, placeSchema, proposalSchema } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -127,4 +128,68 @@ export async function deleteProposalComment(commentId: string): Promise<ActionRe
   revalidatePath(`/planner/${comment.proposalId}`);
   revalidatePath("/planner");
   return done("Comment deleted.");
+}
+
+const NO_ACCESS = "Only organisers can do that.";
+
+/** Organisers move a proposal along (New, Shortlisted, Planned, Not this year) and leave a note for the group. */
+export async function updateProposalStatus(id: string, input: unknown): Promise<ActionResult> {
+  return withAudit(async () => {
+    const user = await getCurrentUser();
+    if (user?.role !== "ADMIN") return fail(NO_ACCESS);
+    const parsed = organiserUpdateSchema.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+    const found = await prisma.tripProposal.findUnique({ where: { id }, select: { id: true } });
+    if (!found) return fail("That proposal has gone.");
+    await prisma.tripProposal.update({ where: { id }, data: parsed.data });
+    revalidatePath("/planner");
+    revalidatePath(`/planner/${id}`);
+    return done("Saved. Everyone sees the new status.");
+  });
+}
+
+/** Turns a proposal into a draft trip with its place, type and dates, and marks it Planned. */
+export async function makeTripFromProposal(id: string): Promise<ActionResult> {
+  return withAudit(async () => {
+    const user = await getCurrentUser();
+    if (user?.role !== "ADMIN") return fail(NO_ACCESS);
+    const p = await prisma.tripProposal.findUnique({
+      where: { id },
+      select: {
+        id: true, year: true, month: true, startDate: true, endDate: true, kind: true, note: true, tripId: true,
+        place: { select: { name: true, region: true } },
+        createdBy: { select: { name: true } },
+      },
+    });
+    if (!p) return fail("That proposal has gone.");
+    if (p.tripId) return done("This proposal already has a draft trip.", { tripId: p.tripId });
+
+    // Without exact dates, the trip starts as a one-day placeholder on the 1st; organisers set the real dates.
+    const start = p.startDate ?? new Date(Date.UTC(p.year, p.month - 1, 1));
+    const end = p.endDate ?? start;
+    const proposer = p.createdBy.name ?? "a member";
+    const description = [
+      p.note,
+      `Proposed in the trip planner by ${proposer} for ${MONTHS[p.month - 1]} ${p.year}.${p.startDate ? "" : " Dates to be fixed."}`,
+    ].filter(Boolean).join("\n\n");
+
+    const trip = await prisma.trip.create({
+      data: {
+        title: `${p.place.name}, ${MONTHS[p.month - 1]} ${p.year}`,
+        kind: p.kind,
+        location: p.place.region ? `${p.place.name}, ${p.place.region}` : p.place.name,
+        description,
+        startDate: start,
+        endDate: end,
+        maxCapacity: 20,
+        status: "DRAFT",
+      },
+      select: { id: true },
+    });
+    await prisma.tripProposal.update({ where: { id }, data: { tripId: trip.id, status: "PLANNED" } });
+    revalidatePath("/planner");
+    revalidatePath(`/planner/${id}`);
+    revalidatePath("/admin/trips");
+    return done("Draft trip created. Finish its details before opening registrations.", { tripId: trip.id });
+  });
 }

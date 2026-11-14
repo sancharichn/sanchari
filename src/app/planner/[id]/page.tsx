@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { ClashNotice } from "@/components/planner/clash-notice";
 import { Discussion } from "@/components/planner/discussion";
 import { ImInButton } from "@/components/planner/im-in-button";
+import { OrganiserControls } from "@/components/planner/organiser-controls";
 import { WithdrawProposalButton } from "@/components/planner/withdraw-button";
 import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/format";
@@ -86,6 +87,9 @@ export default async function ProposalPage({ params }: { params: { id: string } 
         </div>
 
         <aside className="grid content-start gap-4">
+          {user?.role === "ADMIN" ? (
+            <OrganiserControls id={p.id} status={p.status} organiserNote={p.organiserNote} tripId={p.tripId} />
+          ) : null}
           <div className="rounded-panel border border-ridge bg-basalt p-5">
             <p className="stretch-narrow text-5xl font-bold tabular-nums text-mist">{p.votes}</p>
             <p className="mt-1 text-sm text-lichen">
