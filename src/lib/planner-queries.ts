@@ -18,6 +18,7 @@ const proposalSelect = {
   place: { select: { id: true, name: true, region: true } },
   createdBy: { select: { name: true } },
   votes: { select: { userId: true, user: { select: { name: true } } }, orderBy: { createdAt: "asc" } },
+  _count: { select: { comments: true } },
 } as const;
 
 type Row = Awaited<ReturnType<typeof loadProposals>>[number];
@@ -27,9 +28,10 @@ function loadProposals(where: { year?: number; id?: string }) {
 }
 
 function toItem(p: Row, viewerId?: string | null) {
-  const { votes, ...rest } = p;
+  const { votes, _count, ...rest } = p;
   return {
     ...rest,
+    comments: _count.comments,
     votes: votes.length,
     voters: votes.map((v) => v.user.name ?? "A member"),
     joined: Boolean(viewerId && votes.some((v) => v.userId === viewerId)),
@@ -54,3 +56,15 @@ export async function getProposal(id: string, viewerId?: string | null) {
   const [row] = await loadProposals({ id });
   return row ? toItem(row, viewerId) : null;
 }
+
+export async function getProposalComments(proposalId: string) {
+  const rows = await prisma.proposalComment.findMany({
+    where: { proposalId },
+    orderBy: { createdAt: "asc" },
+    take: 300,
+    select: { id: true, body: true, createdAt: true, userId: true, user: { select: { name: true, image: true } } },
+  });
+  return rows.map((c) => ({ id: c.id, body: c.body, createdAt: c.createdAt, userId: c.userId, name: c.user.name ?? "A member" }));
+}
+
+export type ProposalComment = Awaited<ReturnType<typeof getProposalComments>>[number];

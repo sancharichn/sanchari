@@ -86,6 +86,7 @@ enum ShopOrderStatus {
 }
 
 model User {
+  proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
   placesAdded              PlannerPlace[]
   proposalsMade            TripProposal[]
@@ -540,25 +541,26 @@ model PlannerPlace {
 
 // A member's idea for a trip next year: a place, a type and a month, with dates if they have them.
 model TripProposal {
-  id            String         @id @default(cuid())
+  id            String            @id @default(cuid())
   year          Int
   month         Int
   startDate     DateTime?
   endDate       DateTime?
   kind          TripKind
   placeId       String
-  place         PlannerPlace   @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  place         PlannerPlace      @relation(fields: [placeId], references: [id], onDelete: Restrict)
   note          String?
-  status        ProposalStatus @default(NEW)
+  status        ProposalStatus    @default(NEW)
   organiserNote String?
   // Set when organisers turn the proposal into a draft trip.
-  tripId        String?        @unique
-  trip          Trip?          @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  tripId        String?           @unique
+  trip          Trip?             @relation(fields: [tripId], references: [id], onDelete: SetNull)
   createdById   String
-  createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy     User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
   votes         ProposalVote[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  comments      ProposalComment[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
   @@index([year, month])
 }
@@ -573,4 +575,18 @@ model ProposalVote {
 
   @@id([proposalId, userId])
   @@index([userId])
+}
+
+// The group's discussion on a proposal: better dates, contacts at the venue, cost ideas.
+model ProposalComment {
+  id         String       @id @default(cuid())
+  proposalId String
+  proposal   TripProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body       String
+  createdAt  DateTime     @default(now())
+
+  @@index([proposalId, createdAt])
+  @@index([userId, createdAt])
 }

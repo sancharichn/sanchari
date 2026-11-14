@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { fromDateInputValue } from "@/lib/format";
-import { placeKey, placeSchema, proposalSchema } from "@/lib/planner";
+import { commentSchema, placeKey, placeSchema, proposalSchema } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -96,4 +96,35 @@ export async function toggleProposalVote(id: string): Promise<ActionResult> {
   revalidatePath("/planner");
   revalidatePath(`/planner/${id}`);
   return done(existing ? "You're out of this one." : "You're in. Organisers will see you'd join.", { joined: !existing });
+}
+
+const COMMENTS_PER_HOUR = 30;
+
+export async function addProposalComment(proposalId: string, input: unknown): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return fail(SIGN_IN);
+  const parsed = commentSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const proposal = await prisma.tripProposal.findUnique({ where: { id: proposalId }, select: { id: true } });
+  if (!proposal) return fail("That proposal has gone.");
+  const since = new Date(Date.now() - 60 * 60 * 1000);
+  const recent = await prisma.proposalComment.count({ where: { userId: user.id, createdAt: { gte: since } } });
+  if (recent >= COMMENTS_PER_HOUR) return fail("You've written a lot in the last hour. Take a break and come back.");
+  await prisma.proposalComment.create({ data: { proposalId, userId: user.id, body: parsed.data.body } });
+  revalidatePath(`/planner/${proposalId}`);
+  revalidatePath("/planner");
+  return done("Posted.");
+}
+
+/** Writers can delete their own comments; organisers can delete any. */
+export async function deleteProposalComment(commentId: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return fail(SIGN_IN);
+  const comment = await prisma.proposalComment.findUnique({ where: { id: commentId }, select: { userId: true, proposalId: true } });
+  if (!comment) return fail("That comment has already gone.");
+  if (comment.userId !== user.id && user.role !== "ADMIN") return fail("You can only delete your own comments.");
+  await prisma.proposalComment.delete({ where: { id: commentId } });
+  revalidatePath(`/planner/${comment.proposalId}`);
+  revalidatePath("/planner");
+  return done("Comment deleted.");
 }

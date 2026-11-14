@@ -97,6 +97,10 @@ export const proposalSchema = z
     }
   });
 
+export const commentSchema = z.object({
+  body: z.string().trim().min(2, "Write a little more.").max(1000, "Keep it under 1,000 characters."),
+});
+
 export type ProposalInput = z.input<typeof proposalSchema>;
 
 function daysBetween(a: string, b: string) {

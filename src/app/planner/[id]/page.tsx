@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { Discussion } from "@/components/planner/discussion";
 import { ImInButton } from "@/components/planner/im-in-button";
 import { WithdrawProposalButton } from "@/components/planner/withdraw-button";
 import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/format";
 import { MONTHS, PROPOSAL_STATUS_LABEL, whenLabel } from "@/lib/planner";
-import { getProposal } from "@/lib/planner-queries";
+import { getProposal, getProposalComments } from "@/lib/planner-queries";
 import { getCurrentUserSafe } from "@/lib/session";
 import { KIND_OPTION_LABEL } from "@/lib/trips";
 
@@ -22,6 +23,7 @@ export default async function ProposalPage({ params }: { params: { id: string } 
   const user = await getCurrentUserSafe();
   const p = await getProposal(params.id, user?.id);
   if (!p) notFound();
+  const comments = await getProposalComments(p.id);
   const span = { year: p.year, month: p.month, start: p.start, end: p.end };
   const mine = user?.id === p.createdById;
 
@@ -70,6 +72,12 @@ export default async function ProposalPage({ params }: { params: { id: string } 
               <p className="mt-2 whitespace-pre-line text-mist/90">{p.organiserNote}</p>
             </section>
           ) : null}
+
+          <Discussion
+            proposalId={p.id}
+            comments={comments}
+            viewer={user ? { id: user.id, isAdmin: user.role === "ADMIN" } : null}
+          />
         </div>
 
         <aside className="grid content-start gap-4">

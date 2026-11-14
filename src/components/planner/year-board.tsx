@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Hand, Plus } from "lucide-react";
+import { Hand, MessageCircle, Plus } from "lucide-react";
 import { firstName } from "@/lib/format";
 import { KIND_SHORT, MONTHS, PROPOSAL_STATUS_LABEL, whenLabel } from "@/lib/planner";
 import type { PlaceOption, ProposalItem } from "@/lib/planner-queries";
@@ -55,6 +55,13 @@ export function YearBoard({
                         <span className={cn("inline-flex items-center gap-1 font-semibold", p.joined ? "text-signal" : "text-mist")}>
                           <Hand className="size-3.5" aria-hidden="true" />
                           {p.votes} in{p.joined ? ", you too" : ""}
+                        </span>
+                      ) : null}
+                      {p.comments > 0 ? (
+                        <span className="inline-flex items-center gap-1">
+                          <MessageCircle className="size-3.5" aria-hidden="true" />
+                          {p.comments}
+                          <span className="sr-only">{p.comments === 1 ? "comment" : "comments"}</span>
                         </span>
                       ) : null}
                       {p.status !== "NEW" ? (
