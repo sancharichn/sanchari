@@ -32,6 +32,14 @@ enum TripKind {
   TREK
 }
 
+// Where a trip planner proposal stands with the organisers.
+enum ProposalStatus {
+  NEW
+  SHORTLISTED
+  PLANNED
+  NOT_THIS_YEAR
+}
+
 enum PaymentStatus {
   PENDING
   PARTIAL
@@ -78,6 +86,8 @@ enum ShopOrderStatus {
 }
 
 model User {
+  placesAdded              PlannerPlace[]
+  proposalsMade            TripProposal[]
   tripInterests            TripInterest[]
   shopOrders               ShopOrder[]
   staffRole                String?
@@ -181,6 +191,7 @@ model Trip {
   incidents                  TripIncident[]
   paymentEvents              PaymentEvent[]
   paymentImports             PaymentImportBatch[]
+  proposal                   TripProposal?
   createdAt                  DateTime             @default(now())
 }
 
@@ -511,4 +522,41 @@ model TripInterest {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([journey, userId])
+}
+
+// Places members suggest in the trip planner. Once added, everyone can pick them for a proposal.
+model PlannerPlace {
+  id          String         @id @default(cuid())
+  name        String
+  // Lower-case name with punctuation dropped, so "Ooty" and "ooty " are one place.
+  nameKey     String         @unique
+  region      String?
+  createdById String?
+  createdBy   User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  proposals   TripProposal[]
+  createdAt   DateTime       @default(now())
+}
+
+// A member's idea for a trip next year: a place, a type and a month, with dates if they have them.
+model TripProposal {
+  id            String         @id @default(cuid())
+  year          Int
+  month         Int
+  startDate     DateTime?
+  endDate       DateTime?
+  kind          TripKind
+  placeId       String
+  place         PlannerPlace   @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  note          String?
+  status        ProposalStatus @default(NEW)
+  organiserNote String?
+  // Set when organisers turn the proposal into a draft trip.
+  tripId        String?        @unique
+  trip          Trip?          @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  createdById   String
+  createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([year, month])
 }
