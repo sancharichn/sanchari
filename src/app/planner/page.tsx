@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProposeDialog } from "@/components/planner/propose-dialog";
 import { YearBoard } from "@/components/planner/year-board";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { plannerYear } from "@/lib/planner";
+import { MONTHS, plannerYear } from "@/lib/planner";
 import { getPlannerBoard } from "@/lib/planner-queries";
 import { getCurrentUserSafe } from "@/lib/session";
 
@@ -18,7 +18,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
   const asked = Number(searchParams.year);
   // Only this year's planner and the next few are open; anything else falls back to the default.
   const year = Number.isInteger(asked) && asked >= defaultYear - 1 && asked <= defaultYear + 2 ? asked : defaultYear;
-  const [user, board] = await Promise.all([getCurrentUserSafe(), getPlannerBoard(year)]);
+  const user = await getCurrentUserSafe();
+  const board = await getPlannerBoard(year, user?.id);
+  // The ideas with the most people in, so the favourites stand out before the month-by-month view.
+  const mostWanted = board.proposals
+    .filter((p) => p.votes > 0 && p.status !== "NOT_THIS_YEAR")
+    .sort((a, b) => b.votes - a.votes || a.month - b.month)
+    .slice(0, 4);
 
   return (
     <main id="main" className="container py-14 md:py-20">
@@ -61,7 +67,36 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
         ))}
       </nav>
 
-      <div className="mt-8">
+      {mostWanted.length > 0 ? (
+        <section aria-labelledby="wanted-heading" className="mt-10">
+          <h2 id="wanted-heading" className="stretch-semiwide text-2xl font-bold">
+            Most wanted
+          </h2>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {mostWanted.map((p, i) => (
+              <li key={p.id}>
+                <Link
+                  href={`/planner/${p.id}`}
+                  className="flex h-full items-center gap-4 rounded-panel border border-ridge bg-basalt p-4 transition-colors hover:border-signal/60"
+                >
+                  <span className="stretch-narrow text-4xl font-bold tabular-nums text-signal">
+                    <span className="sr-only">Number {i + 1}: </span>
+                    {p.votes}
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-mist">{p.place.name}</span>
+                    <span className="block text-sm text-lichen">
+                      {MONTHS[p.month - 1]}, {p.votes === 1 ? "1 person in" : `${p.votes} people in`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      <div className="mt-10">
         <YearBoard year={year} proposals={board.proposals} places={board.places} signedIn={Boolean(user)} />
       </div>
     </main>

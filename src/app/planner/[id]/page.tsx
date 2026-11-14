@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { ImInButton } from "@/components/planner/im-in-button";
 import { WithdrawProposalButton } from "@/components/planner/withdraw-button";
+import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/format";
 import { MONTHS, PROPOSAL_STATUS_LABEL, whenLabel } from "@/lib/planner";
 import { getProposal } from "@/lib/planner-queries";
@@ -17,7 +19,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function ProposalPage({ params }: { params: { id: string } }) {
-  const [user, p] = await Promise.all([getCurrentUserSafe(), getProposal(params.id)]);
+  const user = await getCurrentUserSafe();
+  const p = await getProposal(params.id, user?.id);
   if (!p) notFound();
   const span = { year: p.year, month: p.month, start: p.start, end: p.end };
   const mine = user?.id === p.createdById;
@@ -70,6 +73,28 @@ export default async function ProposalPage({ params }: { params: { id: string } 
         </div>
 
         <aside className="grid content-start gap-4">
+          <div className="rounded-panel border border-ridge bg-basalt p-5">
+            <p className="stretch-narrow text-5xl font-bold tabular-nums text-mist">{p.votes}</p>
+            <p className="mt-1 text-sm text-lichen">
+              {p.votes === 1 ? "person would join" : "people would join"}
+            </p>
+            {p.voters.length > 0 ? (
+              <p className="mt-3 text-sm text-mist/90">{p.voters.map((n) => firstName(n)).join(", ")}</p>
+            ) : null}
+            <div className="mt-5">
+              {user ? (
+                <ImInButton id={p.id} joined={p.joined} disabled={p.status === "NOT_THIS_YEAR"} />
+              ) : (
+                <Link
+                  href={`/signin?callbackUrl=${encodeURIComponent(`/planner/${p.id}`)}`}
+                  className={buttonVariants({ size: "lg" })}
+                >
+                  Sign in to say you&apos;re in
+                </Link>
+              )}
+            </div>
+            <p className="mt-4 text-xs text-lichen">This isn&apos;t a booking. It helps organisers see which trips people want.</p>
+          </div>
           {mine && p.status === "NEW" ? (
             <div className="rounded-panel border border-ridge bg-basalt p-5">
               <p className="text-sm text-lichen">Changed your mind? You can take it back until organisers act on it.</p>

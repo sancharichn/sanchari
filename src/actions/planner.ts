@@ -78,3 +78,22 @@ export async function withdrawProposal(id: string): Promise<ActionResult> {
   revalidatePath("/planner");
   return done("Proposal withdrawn.");
 }
+
+/** "I'm in" on a proposal, or take it back. */
+export async function toggleProposalVote(id: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return fail(SIGN_IN);
+  const proposal = await prisma.tripProposal.findUnique({ where: { id }, select: { id: true, status: true } });
+  if (!proposal) return fail("That proposal has gone.");
+  const key = { proposalId_userId: { proposalId: id, userId: user.id } };
+  const existing = await prisma.proposalVote.findUnique({ where: key });
+  if (existing) {
+    await prisma.proposalVote.delete({ where: key });
+  } else {
+    if (proposal.status === "NOT_THIS_YEAR") return fail("Organisers have set this one aside for this year.");
+    await prisma.proposalVote.create({ data: { proposalId: id, userId: user.id } });
+  }
+  revalidatePath("/planner");
+  revalidatePath(`/planner/${id}`);
+  return done(existing ? "You're out of this one." : "You're in. Organisers will see you'd join.", { joined: !existing });
+}
