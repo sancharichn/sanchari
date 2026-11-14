@@ -1,5 +1,5 @@
 import "server-only";
-import { isoDay } from "@/lib/planner";
+import { isoDay, type ClashCandidate } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 
 const proposalSelect = {
@@ -68,3 +68,42 @@ export async function getProposalComments(proposalId: string) {
 }
 
 export type ProposalComment = Awaited<ReturnType<typeof getProposalComments>>[number];
+
+/** Proposals and trips already on the calendar for a year, for the clash check. */
+export async function getClashCandidates(year: number): Promise<ClashCandidate[]> {
+  const from = new Date(Date.UTC(year - 1, 11, 25));
+  const to = new Date(Date.UTC(year + 1, 0, 7));
+  const [proposals, trips] = await Promise.all([
+    prisma.tripProposal.findMany({
+      where: { year, status: { not: "NOT_THIS_YEAR" } },
+      select: { id: true, month: true, startDate: true, endDate: true, place: { select: { name: true } } },
+    }),
+    prisma.trip.findMany({
+      where: { status: { notIn: ["DRAFT", "ARCHIVED"] }, startDate: { gte: from, lte: to } },
+      select: { id: true, title: true, startDate: true, endDate: true },
+    }),
+  ]);
+  return [
+    ...proposals.map((p) => ({
+      id: p.id,
+      label: p.place.name,
+      kind: "proposal" as const,
+      year,
+      month: p.month,
+      start: p.startDate ? isoDay(p.startDate) : null,
+      end: p.endDate ? isoDay(p.endDate) : null,
+    })),
+    ...trips.map((t) => {
+      const start = isoDay(t.startDate);
+      return {
+        id: t.id,
+        label: t.title,
+        kind: "trip" as const,
+        year: Number(start.slice(0, 4)),
+        month: Number(start.slice(5, 7)),
+        start,
+        end: isoDay(t.endDate),
+      };
+    }),
+  ];
+}

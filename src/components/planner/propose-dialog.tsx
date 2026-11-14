@@ -16,7 +16,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/form";
-import { MONTHS } from "@/lib/planner";
+import { MONTHS, type ClashCandidate } from "@/lib/planner";
+import { ClashNotice } from "./clash-notice";
 import type { PlaceOption } from "@/lib/planner-queries";
 import { KIND_OPTION_LABEL, TRIP_KINDS } from "@/lib/trips";
 
@@ -28,10 +29,12 @@ export function ProposeDialog({
   places,
   defaultMonth,
   trigger,
+  clashCandidates = [],
 }: {
   year: number;
   places: PlaceOption[];
   defaultMonth?: number;
+  clashCandidates?: ClashCandidate[];
   trigger: React.ReactNode;
 }) {
   const router = useRouter();
@@ -205,6 +208,13 @@ export function ProposeDialog({
               />
             </Field>
           </div>
+
+          {values.month ? (
+            <ClashNotice
+              span={{ year, month: Number(values.month), start: values.startDate || null, end: values.endDate || values.startDate || null }}
+              candidates={clashCandidates}
+            />
+          ) : null}
 
           <Field label="Why this trip? (optional)" htmlFor="pp-note" error={err("note")}>
             <Textarea

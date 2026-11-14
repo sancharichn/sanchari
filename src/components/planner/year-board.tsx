@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Hand, MessageCircle, Plus } from "lucide-react";
 import { firstName } from "@/lib/format";
-import { KIND_SHORT, MONTHS, PROPOSAL_STATUS_LABEL, whenLabel } from "@/lib/planner";
+import { KIND_SHORT, MONTHS, PROPOSAL_STATUS_LABEL, whenLabel, type ClashCandidate } from "@/lib/planner";
 import type { PlaceOption, ProposalItem } from "@/lib/planner-queries";
 import { cn } from "@/lib/utils";
 import { ProposeDialog } from "./propose-dialog";
@@ -14,11 +14,13 @@ export function YearBoard({
   proposals,
   places,
   signedIn,
+  clashCandidates,
 }: {
   year: number;
   proposals: ProposalItem[];
   places: PlaceOption[];
   signedIn: boolean;
+  clashCandidates: ClashCandidate[];
 }) {
   return (
     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -85,6 +87,7 @@ export function YearBoard({
                   year={year}
                   places={places}
                   defaultMonth={i + 1}
+                  clashCandidates={clashCandidates}
                   trigger={
                     <button
                       type="button"

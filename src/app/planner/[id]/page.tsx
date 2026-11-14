@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { ClashNotice } from "@/components/planner/clash-notice";
 import { Discussion } from "@/components/planner/discussion";
 import { ImInButton } from "@/components/planner/im-in-button";
 import { WithdrawProposalButton } from "@/components/planner/withdraw-button";
 import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/format";
 import { MONTHS, PROPOSAL_STATUS_LABEL, whenLabel } from "@/lib/planner";
-import { getProposal, getProposalComments } from "@/lib/planner-queries";
+import { getClashCandidates, getProposal, getProposalComments } from "@/lib/planner-queries";
 import { getCurrentUserSafe } from "@/lib/session";
 import { KIND_OPTION_LABEL } from "@/lib/trips";
 
@@ -23,7 +24,7 @@ export default async function ProposalPage({ params }: { params: { id: string } 
   const user = await getCurrentUserSafe();
   const p = await getProposal(params.id, user?.id);
   if (!p) notFound();
-  const comments = await getProposalComments(p.id);
+  const [comments, clashCandidates] = await Promise.all([getProposalComments(p.id), getClashCandidates(p.year)]);
   const span = { year: p.year, month: p.month, start: p.start, end: p.end };
   const mine = user?.id === p.createdById;
 
@@ -54,6 +55,10 @@ export default async function ProposalPage({ params }: { params: { id: string } 
               <dd className="mt-1 font-semibold text-mist">{PROPOSAL_STATUS_LABEL[p.status]}</dd>
             </div>
           </dl>
+
+          <div className="mt-6">
+            <ClashNotice span={span} candidates={clashCandidates} ignoreId={p.id} />
+          </div>
 
           {p.note ? (
             <section aria-labelledby="why-heading" className="mt-8">

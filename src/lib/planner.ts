@@ -115,6 +115,27 @@ export function isoDay(date: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
+/** How two spans meet: on the same days, or only in the same month (when either has no dates). */
+export function clashBetween(a: Span, b: Span): "dates" | "month" | null {
+  if (a.start && b.start) {
+    const aEnd = a.end ?? a.start;
+    const bEnd = b.end ?? b.start;
+    return a.start <= bEnd && b.start <= aEnd ? "dates" : null;
+  }
+  return a.year === b.year && a.month === b.month ? "month" : null;
+}
+
+export type ClashCandidate = Span & { id: string; label: string; kind: "proposal" | "trip" };
+
+/** Everything that overlaps a span, closest clashes first. */
+export function findClashes(span: Span, others: ClashCandidate[], ignoreId?: string) {
+  return others
+    .filter((o) => o.id !== ignoreId)
+    .map((o) => ({ ...o, clash: clashBetween(span, o) }))
+    .filter((o): o is ClashCandidate & { clash: "dates" | "month" } => o.clash !== null)
+    .sort((x, y) => (x.clash === y.clash ? 0 : x.clash === "dates" ? -1 : 1));
+}
+
 /** "14–15 Nov", "Any time in November". */
 export function whenLabel(span: Span) {
   if (!span.start) return `Any time in ${MONTHS[span.month - 1]}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeKey, plannerYear, proposalSchema, whenLabel } from "./planner";
+import { clashBetween, findClashes, placeKey, plannerYear, proposalSchema, whenLabel } from "./planner";
 
 describe("placeKey", () => {
   it("treats spelling variants of the same place as one", () => {
@@ -44,5 +44,29 @@ describe("whenLabel", () => {
     expect(whenLabel({ year: 2027, month: 11, start: null, end: null })).toBe("Any time in November");
     expect(whenLabel({ year: 2027, month: 3, start: "2027-03-13", end: "2027-03-14" })).toBe("13–14 Mar");
     expect(whenLabel({ year: 2027, month: 3, start: "2027-03-30", end: "2027-04-02" })).toBe("30 Mar–2 Apr");
+  });
+});
+
+describe("clashes", () => {
+  const kodai = { year: 2027, month: 2, start: "2027-02-13", end: "2027-02-14" };
+
+  it("finds overlapping days, and same-month plans when either has no dates", () => {
+    expect(clashBetween(kodai, { year: 2027, month: 2, start: "2027-02-14", end: "2027-02-15" })).toBe("dates");
+    expect(clashBetween(kodai, { year: 2027, month: 2, start: "2027-02-20", end: "2027-02-21" })).toBeNull();
+    expect(clashBetween(kodai, { year: 2027, month: 2, start: null, end: null })).toBe("month");
+    expect(clashBetween(kodai, { year: 2027, month: 3, start: null, end: null })).toBeNull();
+  });
+
+  it("lists date clashes before same-month ones and skips the proposal itself", () => {
+    const list = findClashes(
+      kodai,
+      [
+        { id: "self", label: "Kodaikanal", kind: "proposal", ...kodai },
+        { id: "m", label: "Yercaud", kind: "proposal", year: 2027, month: 2, start: null, end: null },
+        { id: "t", label: "Trek", kind: "trip", year: 2027, month: 2, start: "2027-02-12", end: "2027-02-13" },
+      ],
+      "self",
+    );
+    expect(list.map((c) => [c.id, c.clash])).toEqual([["t", "dates"], ["m", "month"]]);
   });
 });

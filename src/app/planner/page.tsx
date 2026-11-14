@@ -4,7 +4,7 @@ import { ProposeDialog } from "@/components/planner/propose-dialog";
 import { YearBoard } from "@/components/planner/year-board";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MONTHS, plannerYear } from "@/lib/planner";
-import { getPlannerBoard } from "@/lib/planner-queries";
+import { getClashCandidates, getPlannerBoard } from "@/lib/planner-queries";
 import { getCurrentUserSafe } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
   // Only this year's planner and the next few are open; anything else falls back to the default.
   const year = Number.isInteger(asked) && asked >= defaultYear - 1 && asked <= defaultYear + 2 ? asked : defaultYear;
   const user = await getCurrentUserSafe();
-  const board = await getPlannerBoard(year, user?.id);
+  const [board, clashCandidates] = await Promise.all([getPlannerBoard(year, user?.id), getClashCandidates(year)]);
   // The ideas with the most people in, so the favourites stand out before the month-by-month view.
   const mostWanted = board.proposals
     .filter((p) => p.votes > 0 && p.status !== "NOT_THIS_YEAR")
@@ -38,7 +38,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {user ? (
-            <ProposeDialog year={year} places={board.places} trigger={<Button size="lg">Propose a trip</Button>} />
+            <ProposeDialog year={year} places={board.places} clashCandidates={clashCandidates} trigger={<Button size="lg">Propose a trip</Button>} />
           ) : (
             <Link
               href={`/signin?callbackUrl=${encodeURIComponent(`/planner?year=${year}`)}`}
@@ -97,7 +97,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
       ) : null}
 
       <div className="mt-10">
-        <YearBoard year={year} proposals={board.proposals} places={board.places} signedIn={Boolean(user)} />
+        <YearBoard
+          year={year}
+          proposals={board.proposals}
+          places={board.places}
+          signedIn={Boolean(user)}
+          clashCandidates={clashCandidates}
+        />
       </div>
     </main>
   );
