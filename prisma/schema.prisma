@@ -86,6 +86,7 @@ enum ShopOrderStatus {
 }
 
 model User {
+  announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
   proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
@@ -607,4 +608,17 @@ model SiteSurveyResponse {
   ease         Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+// A news email to every member who hasn't opted out. The id doubles as the campaign id for resumable, duplicate-free sending.
+model Announcement {
+  id         String    @id
+  subject    String
+  body       String
+  linkPath   String?
+  sentById   String?
+  sentBy     User?     @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  sentCount  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
 }
