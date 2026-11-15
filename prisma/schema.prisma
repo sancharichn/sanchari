@@ -94,6 +94,8 @@ model User {
   shopOrders               ShopOrder[]
   staffRole                String?
   whatsappOptIn            Boolean              @default(false)
+  // Set when a member stops announcement emails (new trips, site news). Trip emails still reach them.
+  siteNewsOptOut           Boolean              @default(false)
   whatsappNumber           String?
   deletedAt                DateTime?
   staffTrips               StaffTrip[]

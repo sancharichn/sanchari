@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FamilySummary } from "@/components/members/family-summary";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ProfileForm } from "@/components/members/profile-form";
+import { SiteNewsToggle } from "@/components/members/site-news-toggle";
 import { Avatar } from "@/components/site/site-header";
 import { StatusBadge } from "@/components/trips/trip-status";
 import { buttonVariants } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export default async function ProfilePage() {
   const interests = await prisma.tripInterest.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
   const interestTrips = await prisma.trip.findMany({ where: { id: { in: interests.filter((item) => item.journey.startsWith("trip:")).map((item) => item.journey.slice(5)) } }, select: { id: true, slug: true, title: true } });
   const interestTripMap = new Map(interestTrips.map((trip) => [trip.id, trip]));
-  const notificationPreferences = await prisma.user.findUnique({ where: { id: user.id }, select: { whatsappOptIn: true, whatsappNumber: true } });
+  const notificationPreferences = await prisma.user.findUnique({ where: { id: user.id }, select: { whatsappOptIn: true, whatsappNumber: true, siteNewsOptOut: true } });
   const requests = await prisma.dataRequest.findMany({ where: { userId: user.id, kind: "DELETE" }, orderBy: { createdAt: "desc" }, take: 5 });
   const profileChecks = [
     { label: "Phone", done: Boolean(profile?.phone) },
@@ -146,6 +147,10 @@ export default async function ProfilePage() {
         </div>
       </section>
       {(user.role === "ADMIN" || user.staffRole) && <Link className="mt-8 block text-signal underline" href="/staff">Open staff workspace</Link>}
+      <section aria-labelledby="news-heading" className="mt-12 rounded-panel border border-ridge bg-basalt p-6">
+        <h2 id="news-heading" className="text-2xl font-bold">News emails</h2>
+        <SiteNewsToggle receiving={!(notificationPreferences?.siteNewsOptOut ?? false)} />
+      </section>
       <MemberDataControls optIn={notificationPreferences?.whatsappOptIn ?? false} number={notificationPreferences?.whatsappNumber ?? null} />
       {requests.map(r => <div className="mt-4 rounded-panel border border-ridge p-4" key={r.id}><p>Deletion request · {r.status} · {r.createdAt.toLocaleDateString("en-IN")}</p><p className="text-lichen">{r.note ?? "Awaiting organiser review."}</p></div>)}
     </main>
