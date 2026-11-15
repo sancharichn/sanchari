@@ -86,6 +86,7 @@ enum ShopOrderStatus {
 }
 
 model User {
+  siteSurvey               SiteSurveyResponse?
   proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
   placesAdded              PlannerPlace[]
@@ -591,4 +592,19 @@ model ProposalComment {
 
   @@index([proposalId, createdAt])
   @@index([userId, createdAt])
+}
+
+// Answers to "Help us test the new site": what members want to do here and how trips should be published.
+model SiteSurveyResponse {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wants        String[]
+  wantsOther   String?
+  channels     String[]
+  tripMustShow String?
+  problems     String?
+  ease         Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

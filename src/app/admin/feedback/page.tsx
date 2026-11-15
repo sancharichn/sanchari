@@ -3,20 +3,32 @@ import Link from "next/link";
 import { deleteFeedback } from "@/actions/admin";
 import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
 import { RatingMarks } from "@/components/members/rating-marks";
+import { SiteSurveyResults } from "@/components/admin/site-survey-results";
 import { TripsCompared } from "@/components/admin/trips-compared";
 import { getAllFeedback, getFeedbackOverview } from "@/lib/admin-queries";
 import { formatDate } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Organiser: feedback" };
 
 export default async function AdminFeedbackPage() {
-  const [feedback, trips] = await Promise.all([getAllFeedback(), getFeedbackOverview()]);
+  const [feedback, trips, survey] = await Promise.all([
+    getAllFeedback(),
+    getFeedbackOverview(),
+    prisma.siteSurveyResponse.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 300,
+      include: { user: { select: { name: true, email: true } } },
+    }),
+  ]);
 
   return (
     <main id="main" className="container py-10 md:py-14">
       <h1 className="stretch-semiwide text-3xl font-bold">Feedback</h1>
 
       <TripsCompared trips={trips} />
+
+      <SiteSurveyResults responses={survey} />
 
       <section aria-labelledby="notes-heading" className="mt-16">
         <h2 id="notes-heading" className="stretch-semiwide text-xl font-bold">
