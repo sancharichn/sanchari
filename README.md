@@ -9,8 +9,8 @@ Contact: [sanchari.chn@gmail.com](mailto:sanchari.chn@gmail.com)
 | Who | What they get |
 | --- | --- |
 | Anyone | Home page, About & FAQ (`/faq`: who we are, how joining works, guidelines), trips (upcoming, on the trail, past), trip pages with the day-by-day plan, gallery, the feedback form of any trip that's taking feedback (no sign-in needed) |
-| Members (Google sign-in) | Register for a trip, join the waitlist when it's full, see payment and gear-check status, cancel while nothing is paid, keep phone / emergency contact / blood group up to date, write notes about the group |
-| Organiser (`ADMIN_EMAIL`) | `/admin`: create and edit trips and itineraries, set status, manage the roster (payment, gear check, remove), log expenses and see who owes whom, members list, download the roster as CSV; set up, open and share each trip's feedback form, manage the trip WhatsApp invite, see scores and answers, pick quotes for the website, compare trips, and work through the suggestions board |
+| Members (Google sign-in) | Register for a trip, join the waitlist when it's full, see payment and gear-check status, cancel while nothing is paid, keep phone / emergency contact / blood group up to date, write notes about the group, propose and discuss next year's trips in `/planner`, answer `/help-us-test`, turn news emails off |
+| Organiser (`ADMIN_EMAIL`) | `/admin`: create and edit trips and itineraries, set status, manage the roster (payment, gear check, remove), log expenses and see who owes whom, members list, download the roster as CSV; set up, open and share each trip's feedback form, manage the trip WhatsApp invite, see scores and answers, pick quotes for the website, compare trips, and work through the suggestions board; email every member from `/admin/announcements` and read the `/help-us-test` answers on `/admin/feedback` |
 
 `/admin` returns the 404 page to everyone who isn't ADMIN. The role is checked in middleware, again in the admin layout against the database, and again inside every organiser action and the CSV route.
 
@@ -37,6 +37,14 @@ Every form asks the same standard questions, so trips can be compared: overall s
 - **Suggestions:** "if you were leading Sanchari" ideas and "where next" places go to `/admin/suggestions`, filed under a topic guessed from their words (organisers can change it), to be marked Planned, Done or Not now.
 - **Hiding and deleting:** hidden answers stay listed but don't count anywhere; deleting an answer also deletes its suggestions. A trip with answers can't be deleted, only archived.
 
+## News emails and site testing
+
+- **Announcements** (`/admin/announcements`) email every member who hasn't turned news emails off. Start from a template ("Help us test the new Sanchari site", the trip planner, a new trip) or a blank email; the button can link only to pages on the site.
+- **Test first:** the organiser sends a `[Test]` copy of the exact version to themselves, then ticks a confirmation before sending to everyone.
+- **Batches:** each press sends up to 50, to stay inside Vercel's function time limit. Every member is logged per campaign in the delivery log, so pressing again carries on where it stopped and nobody gets it twice. Unfinished sends can be picked up from the history on the same page.
+- **Stopping them:** every email ends with a "Stop news emails" link (`/unsubscribe`, signed with `NEXTAUTH_SECRET`; the member presses a button, because mail scanners open links), and members can switch them off under News emails on their profile. Trip emails still arrive.
+- **Help us test** (`/help-us-test`, sign-in needed) asks what members want to do on the site, where new trips should be announced, what a trip must show, what didn't work, and how easy the site is. One set of answers per member; organisers see the tallies on `/admin/feedback`.
+
 ## Stack
 
 - Next.js 14 (App Router, Server Actions, TypeScript), Node 22
@@ -61,6 +69,7 @@ Copy `.env.example` to `.env` for local work. On Vercel, add the same keys under
 | `INSTAGRAM_ACCESS_TOKEN` | Long-lived token for the feed (optional) | Meta app, see below |
 | `GOOGLE_DRIVE_FOLDER_ID` | The gallery folder (optional) | The folder's URL: `drive.google.com/drive/folders/<this part>` |
 | `GOOGLE_DRIVE_LANDING_FOLDER_ID` | Optional landing-carousel folder override | Defaults to the dedicated Sanchari landing folder; images must be at least 1 MB and 1600×900 |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Sends trip emails, birthday wishes and announcements from the group's Gmail (optional; without them nothing is emailed) | Google Cloud OAuth client with the Gmail send scope, and a refresh token for sanchari.chn@gmail.com |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | The service account key file, pasted whole or base64-encoded (optional) | Google Cloud, see below |
 
 The gallery and the Instagram feed are optional: without their variables, the site shows a link to Instagram instead.
