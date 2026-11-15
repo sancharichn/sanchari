@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "What the Sanchari website keeps about you, why, and who can see it.",
 };
 
-const UPDATED = "14 November 2026";
+const UPDATED = "15 November 2026";
 
 const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
@@ -101,6 +101,13 @@ export default function PrivacyPage() {
               discussions.
             </li>
             <li>
+              Your answers to{" "}
+              <Link className={linkClass} href="/help-us-test">
+                Help us test the new site
+              </Link>
+              , if you fill it in. Only organisers see them, with your name.
+            </li>
+            <li>
               When you register with family: each accompanying person&apos;s name, age, relationship to you and optional blood group;
               the number of people in your registration; and your permission and parental-supervision confirmations.
               These details are visible only to you and organisers and are included in the organiser&apos;s trip roster.
@@ -113,10 +120,14 @@ export default function PrivacyPage() {
         </Section>
 
         <Section id="use" title="What we use it for">
-          <p>Only to run trips:</p>
+          <p>Only to run the group and its trips:</p>
           <List>
             <li>keeping seats and the waitlist in order, and planning who rides with whom</li>
             <li>reaching you about a trip you&apos;ve registered for</li>
+            <li>
+              occasional news emails to members about new trips and changes to the site, which you can turn off (see
+              below)
+            </li>
             <li>
               calling your emergency contact, and telling medical staff your blood group, if something goes wrong on a
               trip
@@ -197,6 +208,13 @@ export default function PrivacyPage() {
             <li>
               Cancel a registration yourself until the trip starts, as long as no payment has been recorded. After that,
               ask the organiser.
+            </li>
+            <li>
+              Stop news emails with the link at the bottom of any of them, or under News emails on{" "}
+              <Link className={linkClass} href="/profile">
+                your profile
+              </Link>
+              . Emails about a trip you&apos;ve registered for still arrive.
             </li>
             <li>
               Change your trip feedback by opening the same link on the same phone, or signed in to the same account, and
