@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Link2, Trash2 } from "lucide-react";
+import { FolderOpen, ImagePlus, Link2, Trash2 } from "lucide-react";
 import { previewShopImage, uploadShopImage } from "@/actions/shop";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { driveFileIdFromUrl } from "@/lib/image-links";
 import { SHOP_IMAGE_MAX_SIDE, uploadedImageId } from "@/lib/shop-upload";
 
 /** Shrinks a photo in the browser so uploads stay small (most phone photos are 3–8 MB). */
@@ -27,17 +29,22 @@ async function shrink(file: File): Promise<{ blob: Blob; width: number; height: 
   return { blob, width, height };
 }
 
+export type DrivePhoto = { id: string; name: string; thumb: string; preview: string };
+
 export function ShopProductPhoto({
   name,
   value,
   preview,
+  drivePhotos,
   onChange,
 }: {
   name: string;
   value: string;
   preview: string | null;
+  drivePhotos: DrivePhoto[];
   onChange: (imageUrl: string, preview: string | null) => void;
 }) {
+  const chosenDriveId = driveFileIdFromUrl(value);
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -100,6 +107,50 @@ export function ShopProductPhoto({
               <ImagePlus className="size-4" />
               {busy ? "Uploading…" : value ? "Replace photo" : "Upload photo"}
             </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button type="button" size="sm" variant="outline">
+                  <FolderOpen className="size-4" />
+                  Choose from Drive
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+                <DialogHeader>
+                  <DialogTitle>Photos in the Drive Shop folder</DialogTitle>
+                  <DialogDescription>
+                    Add photos to the Shop folder in the group&apos;s Google Drive and they appear here within a couple of minutes.
+                  </DialogDescription>
+                </DialogHeader>
+                {drivePhotos.length ? (
+                  <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {drivePhotos.map((photo) => (
+                      <li key={photo.id}>
+                        <DialogClose asChild>
+                          <button
+                            type="button"
+                            aria-pressed={chosenDriveId === photo.id}
+                            onClick={() => {
+                              setBroken(false);
+                              setShowLink(false);
+                              onChange(`https://drive.google.com/file/d/${photo.id}/view`, photo.preview);
+                            }}
+                            className="group block w-full overflow-hidden rounded-lg border border-ridge text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal aria-pressed:border-signal aria-pressed:ring-2 aria-pressed:ring-signal"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={photo.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full bg-basalt object-cover transition-opacity group-hover:opacity-80" />
+                            <span className="block truncate px-2 py-1.5 text-xs text-lichen">{photo.name}</span>
+                          </button>
+                        </DialogClose>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 rounded-lg border border-dashed border-ridge p-5 text-sm text-lichen">
+                    No photos found. Check that the Shop folder has photos and is shared with the site&apos;s service account (the same way as the gallery).
+                  </p>
+                )}
+              </DialogContent>
+            </Dialog>
             <Button type="button" size="sm" variant="outline" onClick={() => setShowLink((v) => !v)} aria-expanded={showLink}>
               <Link2 className="size-4" />
               Paste a link

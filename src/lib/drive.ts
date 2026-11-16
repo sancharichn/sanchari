@@ -195,3 +195,37 @@ export async function getLandingPhotos(limit = 6): Promise<GalleryImage[]> {
     return [];
   }
 }
+
+export type ShopPhotoChoice = { id: string; name: string; thumb: string; preview: string };
+
+function shopFolderId(): string | null {
+  const id = process.env.GOOGLE_DRIVE_SHOP_FOLDER_ID?.trim() || DEFAULT_SHOP_FOLDER_ID;
+  return DRIVE_ID.test(id) ? id : null;
+}
+
+async function loadShopPhotos(folderId: string): Promise<ShopPhotoChoice[]> {
+  const token = await getGoogleAccessToken(DRIVE_READONLY_SCOPE);
+  if (!token) return [];
+  const top = await listChildren(folderId, token, 300);
+  const folders = top.filter((f) => f.mimeType === FOLDER_MIME).slice(0, 20);
+  const nested = await Promise.all(folders.map((folder) => listChildren(folder.id, token, 200)));
+  return [...top, ...nested.flat()]
+    .filter((f) => f.mimeType !== FOLDER_MIME)
+    .slice(0, 300)
+    .map((f) => {
+      const sig = signFileId(f.id);
+      return { id: f.id, name: f.name, thumb: `/api/gallery/${f.id}?w=480&sig=${sig}`, preview: `/api/gallery/${f.id}?w=960&sig=${sig}` };
+    });
+}
+
+/** Photos in the Drive Shop folder (and its subfolders), for picking a product photo. Cached for two minutes. */
+export async function getShopPhotos(): Promise<ShopPhotoChoice[]> {
+  const folderId = shopFolderId();
+  if (!folderId || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return [];
+  try {
+    return await unstable_cache(() => loadShopPhotos(folderId), ["shop-photos-v1", folderId], { revalidate: 120 })();
+  } catch (error) {
+    console.error("[shop] Could not list the Drive Shop folder", error);
+    return [];
+  }
+}
