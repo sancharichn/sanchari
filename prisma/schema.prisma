@@ -622,3 +622,14 @@ model Announcement {
   createdAt  DateTime  @default(now())
   finishedAt DateTime?
 }
+
+// Product photos uploaded from the organiser's shop form, shrunk in the browser first. Served at /api/shop-images/<id>.
+model ShopImage {
+  id          String   @id @default(cuid())
+  mimeType    String
+  data        Bytes
+  width       Int
+  height      Int
+  createdById String?
+  createdAt   DateTime @default(now())
+}

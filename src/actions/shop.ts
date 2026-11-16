@@ -1,9 +1,12 @@
 "use server";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAdmin, getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
+import { shopImageSrc } from "@/lib/shop-images";
+import { SHOP_IMAGE_MAX_BYTES, SHOP_IMAGE_MAX_SIDE, SHOP_IMAGE_PATH, isAllowedImageLink, sniffImageType, uploadedImageId } from "@/lib/shop-upload";
 
 const checkoutSchema = z.object({
   items: z.array(z.object({
@@ -103,9 +106,39 @@ export async function saveShopProduct(input: { id?: string; name: string; descri
   if (!(await getAdmin())) return fail("You don't have access to that.");
   const name = input.name.trim(); const price = Number(input.price); const stock = Number(input.stock);
   if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) return fail("Add a product name, a valid price and a whole-number stock count.");
-  const data = { name, description: input.description.trim() || null, sizes: input.sizes.trim() || null, price, imageUrl: input.imageUrl.trim() || null, stock, active: input.active };
+  const imageUrl = input.imageUrl.trim() || null;
+  if (imageUrl && !isAllowedImageLink(imageUrl)) return fail("The photo link should start with https://, or upload a photo instead.");
+  const data = { name, description: input.description.trim() || null, sizes: input.sizes.trim() || null, price, imageUrl, stock, active: input.active };
+  const previous = input.id ? await prisma.shopProduct.findUnique({ where: { id: input.id }, select: { imageUrl: true } }) : null;
   if (input.id) await prisma.shopProduct.update({ where: { id: input.id }, data });
   else await prisma.shopProduct.create({ data });
+  // A replaced upload isn't used anywhere else, so remove it rather than keep it in the database.
+  const replaced = uploadedImageId(previous?.imageUrl);
+  if (replaced && previous?.imageUrl !== imageUrl) await prisma.shopImage.deleteMany({ where: { id: replaced } });
   revalidatePath("/"); revalidatePath("/shop"); revalidatePath("/admin/shop");
   return done(input.id ? "Product updated." : "Product added.");
+}
+
+/** Stores a product photo the organiser picked. The browser has already shrunk it; this checks it really is a photo. */
+export async function uploadShopImage(form: FormData): Promise<ActionResult> {
+  const admin = await getAdmin();
+  if (!admin) return fail("You don't have access to that.");
+  const file = form.get("file");
+  const width = Number(form.get("width"));
+  const height = Number(form.get("height"));
+  if (!(file instanceof File) || file.size === 0) return fail("Choose a photo first.");
+  if (file.size > SHOP_IMAGE_MAX_BYTES) return fail("That photo is too large even after shrinking. Try a smaller one.");
+  if (![width, height].every((n) => Number.isInteger(n) && n > 0 && n <= SHOP_IMAGE_MAX_SIDE)) return fail("That photo couldn't be read. Try a JPEG or PNG.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mimeType = sniffImageType(bytes);
+  if (!mimeType) return fail("Only JPEG, PNG or WebP photos can be uploaded.");
+  const image = await prisma.shopImage.create({ data: { mimeType, data: Buffer.from(bytes), width, height, createdById: admin.id }, select: { id: true } });
+  return done("Photo uploaded. Save the product to use it.", { imageUrl: `${SHOP_IMAGE_PATH}${image.id}` });
+}
+
+/** What the organiser's form should show for a pasted link (Drive links need the signed proxy). */
+export async function previewShopImage(imageUrl: string): Promise<string | null> {
+  if (!(await getAdmin())) return null;
+  const value = imageUrl.trim();
+  return value && isAllowedImageLink(value) ? shopImageSrc(value) : null;
 }
