@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "What the Sanchari website keeps about you, why, and who can see it.",
 };
 
-const UPDATED = "15 November 2026";
+const UPDATED = "23 November 2026";
 
 const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
@@ -114,8 +114,10 @@ export default function PrivacyPage() {
             </li>
           </List>
           <p>
-            Organisers add your payment status and gear check for each trip, and the trip&apos;s shared expenses,
-            including any you paid for the group.
+            Organisers add your payment status and gear check for each trip, the payments and refunds you make
+            (and which organiser&apos;s account they went to), and the trip&apos;s expenses with receipt photos, including
+            any you paid for the group. Travellers on a trip can see its expenses and receipts and their own share of the
+            cost; nobody else&apos;s payments are shown to them.
           </p>
         </Section>
 
