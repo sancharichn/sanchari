@@ -182,7 +182,7 @@ export const tripSchema = z
 
 export type TripFormInput = z.input<typeof tripSchema>;
 
-export const EXPENSE_CATEGORIES = ["Transport", "Stay", "Food", "Permits and fees", "Gear", "Other"] as const;
+export const EXPENSE_CATEGORIES = ["Transport", "Stay", "Food", "Permits and fees", "Guides and activities", "Gear", "Other"] as const;
 
 export const expenseSchema = z.object({
   title: z.string().trim().min(2, "Say what the expense was for.").max(120, "Keep it under 120 characters."),
@@ -199,6 +199,16 @@ export const expenseSchema = z.object({
         .refine((v) => v.startsWith("https://"), "Use an https:// link."),
     ])
     .optional()
+    .transform((v) => (v ? v : null)),
+  spentDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick the date it was paid.")
+    .refine((v) => !Number.isNaN(Date.parse(`${v}T12:00:00+05:30`)), "Pick the date it was paid."),
+  receiptId: z
+    .string()
+    .regex(/^[a-z0-9]{20,40}$/)
+    .optional()
+    .or(z.literal(""))
     .transform((v) => (v ? v : null)),
 });
 

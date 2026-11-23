@@ -4,6 +4,7 @@ import { readCompanions, countTravellers } from "@/lib/family";
 import { ArrowLeft, Download, ExternalLink, Trash2 } from "lucide-react";
 import { deleteExpense, deleteTrip, removeRegistration } from "@/actions/admin";
 import { AddExpenseDialog } from "@/components/admin/add-expense-dialog";
+import { receiptPath } from "@/lib/receipts";
 import { FeedbackResults } from "@/components/admin/feedback-results";
 import { FeedbackOpenPanel, FeedbackQuestionsEditor } from "@/components/admin/feedback-setup";
 import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
@@ -308,7 +309,7 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
                   <TableBody>
                     {trip.expenses.map((e) => (
                       <TableRow key={e.id}>
-                        <TableCell className="whitespace-nowrap text-lichen">{formatDate(e.createdAt)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-lichen">{formatDate(e.spentAt ?? e.createdAt)}</TableCell>
                         <TableCell className="min-w-48 font-semibold">{e.title}</TableCell>
                         <TableCell className="whitespace-nowrap">{e.category}</TableCell>
                         <TableCell className="whitespace-nowrap">{nameOf(e.paidById)}</TableCell>
@@ -316,7 +317,11 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
                           {formatINR(e.amount)}
                         </TableCell>
                         <TableCell>
-                          {e.receiptUrl ? (
+                          {e.receiptId ? (
+                            <a href={receiptPath(e.receiptId)} target="_blank" rel="noopener noreferrer" className="text-signal underline-offset-4 hover:underline">
+                              Photo
+                            </a>
+                          ) : e.receiptUrl ? (
                             <a href={e.receiptUrl} target="_blank" rel="noopener noreferrer" className="text-signal underline-offset-4 hover:underline">
                               Open
                             </a>

@@ -10,6 +10,8 @@ import { getAdmin } from "@/lib/session";
 import { PAYMENT_STATUSES } from "@/lib/trips";
 import { tripSlugFromTitle } from "@/lib/trip-url";
 import { expenseSchema, TRIP_STATUS_VALUES, tripSchema } from "@/lib/validation";
+import { RECEIPT_MAX_BYTES, RECEIPT_MAX_SIDE } from "@/lib/receipts";
+import { sniffImageType } from "@/lib/shop-upload";
 import type { PaymentStatus, RegistrationApproval, TripStatus } from "@prisma/client";
 import { gmailConfigured } from "@/lib/gmail";
 import { sendApprovalEmail, sendTripBriefingEmail, sendTripCommunicationEmail } from "@/lib/trip-emails";
@@ -232,14 +234,16 @@ export async function addExpense(tripId: string, input: unknown): Promise<Action
   if (!parsed.success) return invalid(parsed.error);
   const v = parsed.data;
 
-  const [trip, payer] = await Promise.all([
+  const [trip, payer, receipt] = await Promise.all([
     prisma.trip.findUnique({ where: { id: tripId }, select: { id: true } }),
     prisma.user.findUnique({ where: { id: v.paidById }, select: { id: true } }),
+    v.receiptId ? prisma.expenseReceipt.findUnique({ where: { id: v.receiptId }, select: { tripId: true, expense: { select: { id: true } } } }) : null,
   ]);
   if (!trip) return fail("That trip no longer exists.");
   if (!payer) {
     return { ok: false, message: "Check the highlighted fields.", fieldErrors: { paidById: "Pick who paid from the list." } };
   }
+  if (v.receiptId && (!receipt || receipt.tripId !== tripId || receipt.expense)) return fail("That receipt photo couldn't be attached. Upload it again.");
 
   await prisma.expense.create({
     data: {
@@ -249,6 +253,8 @@ export async function addExpense(tripId: string, input: unknown): Promise<Action
       category: v.category,
       amount: v.amount,
       receiptUrl: v.receiptUrl,
+      receiptId: v.receiptId,
+      spentAt: new Date(`${v.spentDate}T12:00:00+05:30`),
     },
   });
   revalidateTripPages(tripId);
@@ -257,12 +263,32 @@ export async function addExpense(tripId: string, input: unknown): Promise<Action
   });
 }
 
+/** Stores a receipt photo for a trip. The browser has shrunk it; this checks it really is a photo. */
+export async function uploadExpenseReceipt(tripId: string, form: FormData): Promise<ActionResult> {
+  const admin = await getAdmin("finance");
+  if (!admin) return fail(NO_ACCESS);
+  const file = form.get("file");
+  const width = Number(form.get("width"));
+  const height = Number(form.get("height"));
+  if (!(file instanceof File) || file.size === 0) return fail("Choose a photo of the receipt first.");
+  if (file.size > RECEIPT_MAX_BYTES) return fail("That photo is too large even after shrinking. Try a smaller one.");
+  if (![width, height].every((n) => Number.isInteger(n) && n > 0 && n <= RECEIPT_MAX_SIDE)) return fail("That photo couldn't be read. Try a JPEG or PNG.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mimeType = sniffImageType(bytes);
+  if (!mimeType) return fail("Only JPEG, PNG or WebP photos can be uploaded.");
+  if (!(await prisma.trip.findUnique({ where: { id: tripId }, select: { id: true } }))) return fail("That trip no longer exists.");
+  const receipt = await prisma.expenseReceipt.create({ data: { tripId, mimeType, data: Buffer.from(bytes), width, height, createdById: admin.id }, select: { id: true } });
+  return done("Receipt photo added.", { receiptId: receipt.id });
+}
+
 export async function deleteExpense(expenseId: string): Promise<ActionResult> {
   return withAudit(async () => {
   if (!(await getAdmin("finance"))) return fail(NO_ACCESS);
 
-  const expense = await prisma.expense.delete({ where: { id: expenseId }, select: { tripId: true } }).catch(() => null);
+  const expense = await prisma.expense.delete({ where: { id: expenseId }, select: { tripId: true, receiptId: true } }).catch(() => null);
   if (!expense) return fail("That expense no longer exists.");
+  // The receipt photo belongs to this expense only.
+  if (expense.receiptId) await prisma.expenseReceipt.deleteMany({ where: { id: expense.receiptId } });
   revalidateTripPages(expense.tripId);
   return done("Expense deleted.");
 

@@ -148,13 +148,15 @@ export async function getAdminTrip(id: string) {
         },
       },
       expenses: {
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }],
         select: {
           id: true,
           title: true,
           category: true,
           amount: true,
           receiptUrl: true,
+          receiptId: true,
+          spentAt: true,
           createdAt: true,
           paidById: true,
           paidBy: { select: { name: true, email: true } },

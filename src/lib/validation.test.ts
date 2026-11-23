@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profileSchema, registrationSchema } from "./validation";
+import { expenseSchema, profileSchema, registrationSchema } from "./validation";
 
 describe("registrationSchema", () => {
   const base = {
@@ -38,5 +38,17 @@ describe("profile birthday dates", () => {
     for (const birthday of [{ birthdayMonth: 2, birthdayDay: 30 }, { birthdayMonth: 4, birthdayDay: 31 }, { birthdayMonth: 5, birthdayDay: "" }]) {
       expect(profileSchema.safeParse({ ...profile, ...birthday }).success).toBe(false);
     }
+  });
+});
+
+describe("expenseSchema dates and receipts", () => {
+  const base = { title: "Bus hire", category: "Transport", amount: "4500", paidById: "u1", receiptUrl: "", spentDate: "2026-11-22", receiptId: "" };
+  it("needs the date it was paid", () => {
+    expect(expenseSchema.safeParse(base).success).toBe(true);
+    expect(expenseSchema.safeParse({ ...base, spentDate: "" }).success).toBe(false);
+  });
+  it("accepts an uploaded receipt id and nothing else", () => {
+    expect(expenseSchema.parse({ ...base, receiptId: "clx1abcdefghijklmnopqrst" }).receiptId).toBe("clx1abcdefghijklmnopqrst");
+    expect(expenseSchema.safeParse({ ...base, receiptId: "../etc" }).success).toBe(false);
   });
 });

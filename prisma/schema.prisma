@@ -308,16 +308,35 @@ model TripIncident {
 }
 
 model Expense {
-  id         String   @id @default(cuid())
+  id         String          @id @default(cuid())
   tripId     String
   paidById   String
   title      String
   category   String
-  amount     Decimal  @db.Decimal(10, 2)
+  amount     Decimal         @db.Decimal(10, 2)
   receiptUrl String?
-  trip       Trip     @relation(fields: [tripId], references: [id])
-  paidBy     User     @relation("PaidBy", fields: [paidById], references: [id])
-  createdAt  DateTime @default(now())
+  // When the money was spent (IST noon on that day). Older expenses fall back to createdAt.
+  spentAt    DateTime?
+  receiptId  String?         @unique
+  receipt    ExpenseReceipt? @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  trip       Trip            @relation(fields: [tripId], references: [id])
+  paidBy     User            @relation("PaidBy", fields: [paidById], references: [id])
+  createdAt  DateTime        @default(now())
+}
+
+// A receipt photo, shrunk in the browser. Only organisers and that trip's travellers can open it.
+model ExpenseReceipt {
+  id          String   @id @default(cuid())
+  tripId      String
+  mimeType    String
+  data        Bytes
+  width       Int
+  height      Int
+  createdById String?
+  createdAt   DateTime @default(now())
+  expense     Expense?
+
+  @@index([tripId])
 }
 
 model Feedback {

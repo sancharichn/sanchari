@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { addExpense } from "@/actions/admin";
+import { Camera, Plus, X } from "lucide-react";
+import { addExpense, uploadExpenseReceipt } from "@/actions/admin";
 import { FormMessage, useActionRunner } from "@/components/forms/use-action-runner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -16,7 +16,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, Input, NativeSelect } from "@/components/ui/form";
+import { RECEIPT_MAX_SIDE, receiptPath } from "@/lib/receipts";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { EXPENSE_CATEGORIES } from "@/lib/validation";
+
+const todayIST = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export function AddExpenseDialog({
   tripId,
@@ -27,10 +31,31 @@ export function AddExpenseDialog({
   payers: Array<{ id: string; label: string }>;
   defaultPayerId: string;
 }) {
-  const blank = { title: "", category: "Transport", amount: "", paidById: defaultPayerId, receiptUrl: "" };
+  const blank = { title: "", category: "Transport", amount: "", paidById: defaultPayerId, receiptUrl: "", spentDate: todayIST(), receiptId: "" };
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState(blank);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const { pending, result, setResult, run, fieldErrors } = useActionRunner();
+
+  async function attach(file: File) {
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const { blob, width, height } = await shrinkPhoto(file, RECEIPT_MAX_SIDE);
+      const form = new FormData();
+      form.set("file", new File([blob], "receipt", { type: blob.type }));
+      form.set("width", String(width));
+      form.set("height", String(height));
+      const res = await uploadExpenseReceipt(tripId, form);
+      if (res.ok && typeof res.data?.receiptId === "string") setValues((v) => ({ ...v, receiptId: res.data!.receiptId as string }));
+      else setUploadError(res.message);
+    } catch {
+      setUploadError("That photo couldn't be read. Try a JPEG or PNG.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const set = (key: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -68,7 +93,7 @@ export function AddExpenseDialog({
             e.preventDefault();
             void run(
               () => addExpense(tripId, values),
-              () => setValues({ ...blank, paidById: values.paidById, category: values.category }),
+              () => setValues({ ...blank, paidById: values.paidById, category: values.category, spentDate: values.spentDate }),
             );
           }}
         >
@@ -89,26 +114,66 @@ export function AddExpenseDialog({
               <Input id="exp-amount" inputMode="decimal" value={values.amount} onChange={set("amount")} {...aria("exp-amount", "amount")} />
             </Field>
           </div>
-          <Field label="Paid by" htmlFor="exp-payer" error={fieldErrors.paidById}>
-            <NativeSelect id="exp-payer" value={values.paidById} onChange={set("paidById")} {...aria("exp-payer", "paidById")}>
-              {payers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field label="Receipt link" htmlFor="exp-receipt" hint="Optional: a Drive or photo link." error={fieldErrors.receiptUrl}>
-            <Input
-              id="exp-receipt"
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              value={values.receiptUrl}
-              onChange={set("receiptUrl")}
-              {...aria("exp-receipt", "receiptUrl", true)}
-            />
-          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Paid by" htmlFor="exp-payer" hint="Whose money it came from" error={fieldErrors.paidById}>
+              <NativeSelect id="exp-payer" value={values.paidById} onChange={set("paidById")} {...aria("exp-payer", "paidById", true)}>
+                {payers.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field label="Paid on" htmlFor="exp-date" error={fieldErrors.spentDate}>
+              <Input id="exp-date" type="date" value={values.spentDate} onChange={set("spentDate")} {...aria("exp-date", "spentDate")} />
+            </Field>
+          </div>
+          <div className="grid gap-2">
+            <p className="text-sm font-semibold text-mist">Receipt</p>
+            {values.receiptId ? (
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={receiptPath(values.receiptId)} alt="Receipt photo" className="h-16 w-16 rounded-md border border-ridge object-cover" />
+                <Button type="button" size="sm" variant="ghost" onClick={() => setValues((v) => ({ ...v, receiptId: "" }))}>
+                  <X className="size-4" />
+                  Remove photo
+                </Button>
+              </div>
+            ) : (
+              <label className={buttonVariants({ size: "sm", variant: "outline", className: "w-fit cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal" })}>
+                <Camera className="size-4" aria-hidden="true" />
+                {uploading ? "Uploading…" : "Add receipt photo"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void attach(file);
+                  }}
+                />
+              </label>
+            )}
+            {uploadError ? <p className="text-sm text-ember">{uploadError}</p> : null}
+            <details className="text-sm">
+              <summary className="cursor-pointer text-lichen">Or paste a link instead</summary>
+              <div className="mt-2">
+                <Field label="Receipt link" htmlFor="exp-receipt" hint="A Drive or photo link." error={fieldErrors.receiptUrl}>
+                  <Input
+                    id="exp-receipt"
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://"
+                    value={values.receiptUrl}
+                    onChange={set("receiptUrl")}
+                    {...aria("exp-receipt", "receiptUrl", true)}
+                  />
+                </Field>
+              </div>
+            </details>
+          </div>
           <FormMessage result={result} />
           <DialogFooter>
             <DialogClose asChild>
@@ -116,7 +181,7 @@ export function AddExpenseDialog({
                 Close
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" disabled={pending || uploading}>
               {pending ? "Adding…" : "Add expense"}
             </Button>
           </DialogFooter>
