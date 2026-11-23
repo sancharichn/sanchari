@@ -263,6 +263,31 @@ export async function addExpense(tripId: string, input: unknown): Promise<Action
   });
 }
 
+export async function updateExpense(expenseId: string, input: unknown): Promise<ActionResult> {
+  return withAudit(async () => {
+  if (!(await getAdmin("finance"))) return fail(NO_ACCESS);
+  const parsed = expenseSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const v = parsed.data;
+  const existing = await prisma.expense.findUnique({ where: { id: expenseId }, select: { tripId: true, receiptId: true } });
+  if (!existing) return fail("That expense no longer exists.");
+  const [payer, receipt] = await Promise.all([
+    prisma.user.findUnique({ where: { id: v.paidById }, select: { id: true } }),
+    v.receiptId && v.receiptId !== existing.receiptId ? prisma.expenseReceipt.findUnique({ where: { id: v.receiptId }, select: { tripId: true, expense: { select: { id: true } } } }) : null,
+  ]);
+  if (!payer) return { ok: false, message: "Check the highlighted fields.", fieldErrors: { paidById: "Pick who paid from the list." } };
+  if (v.receiptId && v.receiptId !== existing.receiptId && (!receipt || receipt.tripId !== existing.tripId || receipt.expense)) return fail("That receipt photo couldn't be attached. Upload it again.");
+  await prisma.expense.update({
+    where: { id: expenseId },
+    data: { paidById: v.paidById, title: v.title, category: v.category, amount: v.amount, receiptUrl: v.receiptUrl, receiptId: v.receiptId, spentAt: new Date(`${v.spentDate}T12:00:00+05:30`) },
+  });
+  // A replaced or removed receipt photo isn't used anywhere else.
+  if (existing.receiptId && existing.receiptId !== v.receiptId) await prisma.expenseReceipt.deleteMany({ where: { id: existing.receiptId } });
+  revalidateTripPages(existing.tripId);
+  return done("Expense updated.");
+  });
+}
+
 /** Stores a receipt photo for a trip. The browser has shrunk it; this checks it really is a photo. */
 export async function uploadExpenseReceipt(tripId: string, form: FormData): Promise<ActionResult> {
   const admin = await getAdmin("finance");

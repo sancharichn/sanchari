@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, Plus, X } from "lucide-react";
-import { addExpense, uploadExpenseReceipt } from "@/actions/admin";
+import { Camera, Pencil, Plus, X } from "lucide-react";
+import { addExpense, updateExpense, uploadExpenseReceipt } from "@/actions/admin";
 import { FormMessage, useActionRunner } from "@/components/forms/use-action-runner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -22,16 +22,40 @@ import { EXPENSE_CATEGORIES } from "@/lib/validation";
 
 const todayIST = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
+export type EditableExpense = {
+  id: string;
+  title: string;
+  category: string;
+  amount: string;
+  paidById: string;
+  receiptUrl: string | null;
+  receiptId: string | null;
+  spentDate: string;
+};
+
 export function AddExpenseDialog({
   tripId,
   payers,
   defaultPayerId,
+  expense,
 }: {
   tripId: string;
   payers: Array<{ id: string; label: string }>;
   defaultPayerId: string;
+  /** Pass an expense to edit it instead of adding a new one. */
+  expense?: EditableExpense;
 }) {
-  const blank = { title: "", category: "Transport", amount: "", paidById: defaultPayerId, receiptUrl: "", spentDate: todayIST(), receiptId: "" };
+  const blank = expense
+    ? {
+        title: expense.title,
+        category: (EXPENSE_CATEGORIES as readonly string[]).includes(expense.category) ? expense.category : "Other",
+        amount: expense.amount,
+        paidById: expense.paidById,
+        receiptUrl: expense.receiptUrl ?? "",
+        spentDate: expense.spentDate,
+        receiptId: expense.receiptId ?? "",
+      }
+    : { title: "", category: "Transport", amount: "", paidById: defaultPayerId, receiptUrl: "", spentDate: todayIST(), receiptId: "" };
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState(blank);
   const [uploading, setUploading] = useState(false);
@@ -76,21 +100,32 @@ export function AddExpenseDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm">
-          <Plus className="size-4" aria-hidden="true" />
-          Add expense
-        </Button>
+        {expense ? (
+          <Button size="sm" variant="ghost" aria-label={`Edit ${expense.title}`}>
+            <Pencil className="size-4" aria-hidden="true" />
+            Edit
+          </Button>
+        ) : (
+          <Button size="sm">
+            <Plus className="size-4" aria-hidden="true" />
+            Add expense
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add an expense</DialogTitle>
-          <DialogDescription>A shared cost for this trip, and who paid for it.</DialogDescription>
+          <DialogTitle>{expense ? "Edit expense" : "Add an expense"}</DialogTitle>
+          <DialogDescription>A shared cost for this trip, who paid for it and when.</DialogDescription>
         </DialogHeader>
         <form
           noValidate
           className="grid gap-5"
           onSubmit={(e) => {
             e.preventDefault();
+            if (expense) {
+              void run(() => updateExpense(expense.id, values));
+              return;
+            }
             void run(
               () => addExpense(tripId, values),
               () => setValues({ ...blank, paidById: values.paidById, category: values.category, spentDate: values.spentDate }),
@@ -182,7 +217,7 @@ export function AddExpenseDialog({
               </Button>
             </DialogClose>
             <Button type="submit" disabled={pending || uploading}>
-              {pending ? "Adding…" : "Add expense"}
+              {pending ? "Saving…" : expense ? "Save changes" : "Add expense"}
             </Button>
           </DialogFooter>
         </form>

@@ -302,7 +302,7 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
                       <TableHead className="text-right">Amount</TableHead>
                       <TableHead>Receipt</TableHead>
                       <TableHead>
-                        <span className="sr-only">Delete</span>
+                        <span className="sr-only">Edit or delete</span>
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -329,7 +329,13 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
                             <span className="text-lichen">—</span>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <AddExpenseDialog
+                            tripId={trip.id}
+                            payers={payers}
+                            defaultPayerId={adminId}
+                            expense={{ id: e.id, title: e.title, category: e.category, amount: e.amount.toString(), paidById: e.paidById, receiptUrl: e.receiptUrl, receiptId: e.receiptId, spentDate: toDateInputValue(e.spentAt ?? e.createdAt) }}
+                          />
                           <ConfirmActionButton
                             label="Delete"
                             title="Delete this expense?"
