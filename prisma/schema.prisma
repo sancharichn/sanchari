@@ -86,6 +86,9 @@ enum ShopOrderStatus {
 }
 
 model User {
+  handoversGiven           TripHandover[]       @relation("HandoverFrom")
+  handoversReceived        TripHandover[]       @relation("HandoverTo")
+  handoversRecorded        TripHandover[]       @relation("HandoverRecordedBy")
   paymentsHeld             PaymentEvent[]       @relation("PaymentHeldBy")
   announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
@@ -164,6 +167,7 @@ model TripMessageDelivery {
 }
 
 model Trip {
+  handovers                  TripHandover[]
   staffTrips                 StaffTrip[]
   id                         String               @id @default(cuid())
   title                      String
@@ -655,4 +659,25 @@ model ShopImage {
   height      Int
   createdById String?
   createdAt   DateTime @default(now())
+}
+
+// Money passed between organisers for a trip, usually paying back someone who spent from their own pocket.
+model TripHandover {
+  id           String   @id @default(cuid())
+  tripId       String
+  fromId       String
+  toId         String
+  amount       Decimal  @db.Decimal(10, 2)
+  method       String
+  reference    String?
+  note         String?
+  paidAt       DateTime
+  recordedById String
+  createdAt    DateTime @default(now())
+  trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  from         User     @relation("HandoverFrom", fields: [fromId], references: [id])
+  to           User     @relation("HandoverTo", fields: [toId], references: [id])
+  recordedBy   User     @relation("HandoverRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([tripId, paidAt])
 }
