@@ -117,7 +117,6 @@ export async function getTripForPage(idOrSlug: string) {
       },
       feedbackForm: { select: { isOpen: true } },
       responses: { where: FEATURED, orderBy: { updatedAt: "desc" }, take: 6, select: REVIEW_FIELDS },
-      expenses: { select: { amount: true, paidById: true } },
     },
   });
 }

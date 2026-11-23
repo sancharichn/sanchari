@@ -110,16 +110,7 @@ export function TripDetail({ trip, viewer, planningInterest = null, now = new Da
           ) : null}
 
           {showAccounts && viewer ? (
-            <TripAccounts
-              expenses={trip.expenses}
-              travellerIds={confirmed.map((r) => r.userId)}
-              travellerSizes={Object.fromEntries(confirmed.map((r) => [r.userId, r.partySize]))}
-              viewerId={viewer.user.id}
-              budgetEst={trip.budgetEst}
-              adultBudgetEst={trip.adultBudgetEst}
-              childBudgetEst={trip.childBudgetEst}
-              under5BudgetEst={trip.under5BudgetEst}
-            />
+            <TripAccounts tripId={trip.id} viewerId={viewer.user.id} />
           ) : null}
 
           {trip.status === "COMPLETED" || feedbackOpen || reviews.length > 0 ? (
