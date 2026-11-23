@@ -10,7 +10,7 @@ Contact: [sanchari.chn@gmail.com](mailto:sanchari.chn@gmail.com)
 | --- | --- |
 | Anyone | Home page, About & FAQ (`/faq`: who we are, how joining works, guidelines), trips (upcoming, on the trail, past), trip pages with the day-by-day plan, gallery, the feedback form of any trip that's taking feedback (no sign-in needed) |
 | Members (Google sign-in) | Register for a trip, join the waitlist when it's full, see payment and gear-check status, cancel while nothing is paid, keep phone / emergency contact / blood group up to date, write notes about the group, propose and discuss next year's trips in `/planner`, answer `/help-us-test`, turn news emails off |
-| Organiser (`ADMIN_EMAIL`) | `/admin`: create and edit trips and itineraries, set status, manage the roster (payment, gear check, remove), log expenses and see who owes whom, members list, download the roster as CSV; set up, open and share each trip's feedback form, manage the trip WhatsApp invite, see scores and answers, pick quotes for the website, compare trips, and work through the suggestions board; email every member from `/admin/announcements` and read the `/help-us-test` answers on `/admin/feedback` |
+| Organiser (`ADMIN_EMAIL`) | `/admin`: create and edit trips and itineraries, set status, manage the roster (payment, gear check, remove), keep each trip's accounts (fees, refunds, expenses with receipt photos, organiser paybacks) and see every trip's accounts in `/admin/accounts`, members list, download the roster as CSV; set up, open and share each trip's feedback form, manage the trip WhatsApp invite, see scores and answers, pick quotes for the website, compare trips, and work through the suggestions board; email every member from `/admin/announcements` and read the `/help-us-test` answers on `/admin/feedback` |
 
 `/admin` returns the 404 page to everyone who isn't ADMIN. The role is checked in middleware, again in the admin layout against the database, and again inside every organiser action and the CSV route.
 
@@ -19,7 +19,10 @@ Contact: [sanchari.chn@gmail.com](mailto:sanchari.chn@gmail.com)
 - **Seats go in order of registration.** The first `maxCapacity` registrations have seats; later ones are the waitlist, in order. Nothing extra is stored, so when someone cancels or is removed, the next person moves up on their own.
 - **Statuses:** Draft (organisers only) → Open → Waitlist / Full → On the trail → Completed → Archived (hidden). Open and Waitlist take registrations; trips that have started don't.
 - **Cancelling:** members can cancel their own registration until the trip starts, as long as no payment is recorded. After that, the organiser removes them.
-- **Expenses** are split equally across everyone with a seat, in whole paise. Trip fees members pay the organiser are tracked as payment status on the roster, not as expenses.
+- **Trip accounts** use the actual cost split: trip fees are advances, the real cost is the expenses, and each confirmed booking's share is weighted by its travellers' price bands (children pay proportionally less, under-5s nothing; per traveller when a trip has no prices). Everything is in whole paise and shares add up exactly (`src/lib/trip-ledger.ts`).
+- Organisers collect into their own UPI, so every receipt or refund records **whose account** it went into, every expense records whose money paid it, and **paybacks** between organisers are recorded too. Each trip's **Accounts** tab shows the statement, each booking's refund due or amount to collect, each organiser's position (holding group money or out of pocket) with suggested paybacks, and the expenses with dates and private **receipt photos** (`/api/receipts/<id>`, organisers and that trip's travellers only).
+- **Admin → Accounts** (`/admin/accounts`) totals a year's trips, shows who holds the money across them, flags missing receipts and unsettled trips, and exports every money movement as a CSV for Excel.
+- Travellers see a **Trip money** section on the trip page: every expense, their share, what they paid and what's left. Other members' payments stay private.
 - **Trip feedback** goes through each trip's form at `/trips/<id>/feedback`, which organisers open from the trip's Feedback tab (only for trips visible on the site) and share on WhatsApp. See [Trip feedback](#trip-feedback) below.
 - **The estimated cost** on a trip is per person.
 - **Trip types** (Meetup, One-day trip, Stay-back / multi-day, International, Trek) set who a trip is for, following the joining steps on `/faq#joining`. The trip page shows who can join; the site doesn't check eligibility, organisers do.
@@ -139,4 +142,4 @@ npm run dev
 | `npm run build` | Generate the Prisma client, sync the schema (Vercel production only), build |
 | `npm run typecheck` | Type-check |
 | `npm run lint` | Lint |
-| `npm test` | Unit tests (expense splitting, waitlist order, dates and rupees, CSV, gallery URL signing, feedback checks and scoring) |
+| `npm test` | Unit tests (trip accounts and cost sharing, expense splitting, waitlist order, dates and rupees, CSV, gallery URL signing, feedback checks and scoring) |
