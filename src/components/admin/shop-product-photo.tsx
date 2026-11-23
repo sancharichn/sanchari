@@ -6,28 +6,8 @@ import { previewShopImage, uploadShopImage } from "@/actions/shop";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { driveFileIdFromUrl } from "@/lib/image-links";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { SHOP_IMAGE_MAX_SIDE, uploadedImageId } from "@/lib/shop-upload";
-
-/** Shrinks a photo in the browser so uploads stay small (most phone photos are 3–8 MB). */
-async function shrink(file: File): Promise<{ blob: Blob; width: number; height: number }> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, SHOP_IMAGE_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no canvas");
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
-  // Older Safari can't make WebP and quietly returns PNG; JPEG is the small fallback.
-  let blob = await encode("image/webp");
-  if (!blob || blob.type !== "image/webp") blob = await encode("image/jpeg");
-  if (!blob) throw new Error("encode failed");
-  return { blob, width, height };
-}
 
 export type DrivePhoto = { id: string; name: string; thumb: string; preview: string };
 
@@ -55,7 +35,7 @@ export function ShopProductPhoto({
     setBusy(true);
     setMessage(null);
     try {
-      const { blob, width, height } = await shrink(file);
+      const { blob, width, height } = await shrinkPhoto(file, SHOP_IMAGE_MAX_SIDE);
       const form = new FormData();
       form.set("file", new File([blob], "photo", { type: blob.type }));
       form.set("width", String(width));
