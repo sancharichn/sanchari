@@ -20,6 +20,7 @@ export const paymentInput = z.object({
   note: z.string().trim().max(500),
   travellerKey: z.string().trim().max(80).optional().transform((value) => value || null),
   receivedDate: z.string().refine(validYmd, "Choose a valid date when funds were received.").optional(),
+  heldById: z.string().trim().max(40).optional().transform((value) => value || null),
 });
 
 export type TripPrices = { adultBudgetEst: { toString(): string } | null; childBudgetEst: { toString(): string } | null; under5BudgetEst?: { toString(): string } | null; budgetEst: { toString(): string } | null };

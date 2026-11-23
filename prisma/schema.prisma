@@ -86,6 +86,7 @@ enum ShopOrderStatus {
 }
 
 model User {
+  paymentsHeld             PaymentEvent[]       @relation("PaymentHeldBy")
   announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
   proposalComments         ProposalComment[]
@@ -240,6 +241,8 @@ model PaymentEvent {
   tripId         String
   registrationId String
   recordedById   String
+  // Whose account the money went into (or a refund came out of). Empty on older entries: the recorder.
+  heldById       String?
   amount         Decimal             @db.Decimal(10, 2)
   method         String
   reference      String?
@@ -253,6 +256,7 @@ model PaymentEvent {
   trip           Trip                @relation(fields: [tripId], references: [id], onDelete: Restrict)
   registration   TripRegistration    @relation(fields: [registrationId], references: [id], onDelete: Restrict)
   recordedBy     User                @relation("RecordedBy", fields: [recordedById], references: [id])
+  heldBy         User?               @relation("PaymentHeldBy", fields: [heldById], references: [id], onDelete: SetNull)
   importBatch    PaymentImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
 
   @@index([tripId, createdAt])
