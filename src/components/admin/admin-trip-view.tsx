@@ -2,9 +2,8 @@ import Link from "next/link";
 import { FamilySummary } from "@/components/members/family-summary";
 import { readCompanions, countTravellers } from "@/lib/family";
 import { ArrowLeft, Download, ExternalLink, Trash2 } from "lucide-react";
-import { deleteExpense, deleteTrip, removeRegistration } from "@/actions/admin";
-import { AddExpenseDialog } from "@/components/admin/add-expense-dialog";
-import { receiptPath } from "@/lib/receipts";
+import { deleteTrip, removeRegistration } from "@/actions/admin";
+import { TripAccountsPanel } from "@/components/admin/trip-accounts-panel";
 import { FeedbackResults } from "@/components/admin/feedback-results";
 import { FeedbackOpenPanel, FeedbackQuestionsEditor } from "@/components/admin/feedback-setup";
 import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
@@ -16,9 +15,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AdminTrip, TripResponse } from "@/lib/admin-queries";
-import { formatDate, formatDateRange, formatINR, paiseToRupees, toDateInputValue, toPaise } from "@/lib/format";
+import { formatDate, formatDateRange, toDateInputValue, toPaise } from "@/lib/format";
 import { tripPath } from "@/lib/trip-url";
-import { computeBalances, settleUp } from "@/lib/settle";
 import { parseExtraQuestions } from "@/lib/feedback";
 import { InstagramPublisher } from "@/components/admin/instagram-publisher";
 import { OperationsPanel } from "@/components/admin/operations-panel";
@@ -56,12 +54,6 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
   for (const e of trip.expenses) names.set(e.paidById, e.paidBy.name ?? e.paidBy.email);
   const nameOf = (id: string) => names.get(id) ?? "Someone";
 
-  const accounts = computeBalances(
-    confirmed.map((r) => r.user.id),
-    trip.expenses.map((e) => ({ paidById: e.paidById, amountPaise: toPaise(e.amount) })),
-    Object.fromEntries(confirmed.map((r) => [r.user.id, r.partySize])),
-  );
-  const transfers = settleUp(accounts.balances);
   const canDelete = trip.registrations.length + trip.expenses.length + trip.feedbacks.length + trip._count.responses === 0;
   const pendingApproval = trip.registrations.filter((registration) => registration.approvalStatus === "PENDING");
   const pendingPayment = isMeetup ? [] : confirmed.filter((registration) => registration.paymentStatus !== "PAID");
@@ -100,7 +92,8 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
   const extras = parseExtraQuestions(trip.feedbackForm?.questions);
 
   const validTabs = isMeetup ? ["operations", "roster", "feedback", "tasks", "incidents", "details"] : ["operations", "roster", "expenses", "feedback", "tasks", "incidents", "details"];
-  const defaultTab = tab && validTabs.includes(tab) ? tab : "operations";
+  const defaultTabAlias = tab === "accounts" ? "expenses" : tab;
+  const defaultTab = defaultTabAlias && validTabs.includes(defaultTabAlias) ? defaultTabAlias : "operations";
 
   return (
     <main id="main" className="container py-10 md:py-14 xl:max-w-[1360px]">
@@ -166,7 +159,7 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
             Roster <Count n={countTravellers(trip.registrations)} />
           </TabsTrigger>
           {!isMeetup ? <TabsTrigger value="expenses">
-            Expenses <Count n={trip.expenses.length} />
+            Accounts
           </TabsTrigger> : null}
           <TabsTrigger value="feedback">
             Feedback <Count n={trip._count.responses} />
@@ -257,161 +250,12 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
           )}
         </TabsContent>
 
-        {/* Expenses -------------------------------------------------------- */}
-        <TabsContent value="expenses">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="measure text-sm text-lichen">
-              Shared costs, split equally across the {accounts.travellers} {accounts.travellers === 1 ? "person" : "people"} with a
-              seat. Trip fees members paid you are tracked as payment status on the roster, not here.
-            </p>
-            <AddExpenseDialog tripId={trip.id} payers={payers} defaultPayerId={adminId} />
-          </div>
-
-          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-ridge bg-ridge md:grid-cols-4">
-            <Money label="Spent" paise={accounts.total} />
-            <Money label="Per person" paise={accounts.travellers ? accounts.perHead : null} />
-            <div className="bg-basalt p-5">
-              <dt className="text-sm text-lichen">Adult / child estimate</dt>
-              <dd className="mt-2 text-lg font-bold tabular-nums">{trip.adultBudgetEst ?? trip.budgetEst ? `${formatINR(trip.adultBudgetEst ?? trip.budgetEst!)} adult · ${formatINR(trip.childBudgetEst ?? trip.adultBudgetEst ?? trip.budgetEst!)} age 5–12 · ${formatINR(trip.under5BudgetEst ?? 0)} under 5` : "—"}</dd>
-            </div>
-            <div className="bg-basalt p-5">
-              <dt className="text-sm text-lichen">Against the estimate</dt>
-              <dd className="stretch-narrow mt-2 text-3xl font-bold tabular-nums">
-                {trip.budgetEst && accounts.travellers
-                  ? (() => {
-                      const diff = accounts.perHead - toPaise(trip.budgetEst);
-                      return diff === 0 ? "On budget" : `${diff > 0 ? "+" : "−"}${formatINR(paiseToRupees(Math.abs(diff)))}`;
-                    })()
-                  : "—"}
-              </dd>
-            </div>
-          </dl>
-
-          {trip.expenses.length === 0 ? (
-            <p className="mt-8 text-mist">No expenses logged yet.</p>
-          ) : (
-            <>
-              <div className="mt-8">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>What for</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Paid by</TableHead>
-                      <TableHead className="text-right">Amount</TableHead>
-                      <TableHead>Receipt</TableHead>
-                      <TableHead>
-                        <span className="sr-only">Edit or delete</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {trip.expenses.map((e) => (
-                      <TableRow key={e.id}>
-                        <TableCell className="whitespace-nowrap text-lichen">{formatDate(e.spentAt ?? e.createdAt)}</TableCell>
-                        <TableCell className="min-w-48 font-semibold">{e.title}</TableCell>
-                        <TableCell className="whitespace-nowrap">{e.category}</TableCell>
-                        <TableCell className="whitespace-nowrap">{nameOf(e.paidById)}</TableCell>
-                        <TableCell className="stretch-narrow whitespace-nowrap text-right text-base font-semibold tabular-nums">
-                          {formatINR(e.amount)}
-                        </TableCell>
-                        <TableCell>
-                          {e.receiptId ? (
-                            <a href={receiptPath(e.receiptId)} target="_blank" rel="noopener noreferrer" className="text-signal underline-offset-4 hover:underline">
-                              Photo
-                            </a>
-                          ) : e.receiptUrl ? (
-                            <a href={e.receiptUrl} target="_blank" rel="noopener noreferrer" className="text-signal underline-offset-4 hover:underline">
-                              Open
-                            </a>
-                          ) : (
-                            <span className="text-lichen">—</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          <AddExpenseDialog
-                            tripId={trip.id}
-                            payers={payers}
-                            defaultPayerId={adminId}
-                            expense={{ id: e.id, title: e.title, category: e.category, amount: e.amount.toString(), paidById: e.paidById, receiptUrl: e.receiptUrl, receiptId: e.receiptId, spentDate: toDateInputValue(e.spentAt ?? e.createdAt) }}
-                          />
-                          <ConfirmActionButton
-                            label="Delete"
-                            title="Delete this expense?"
-                            description={`${e.title}, ${formatINR(e.amount)}. The split is recalculated without it.`}
-                            confirmLabel="Delete expense"
-                            pendingLabel="Deleting…"
-                            variant="ghost"
-                            action={deleteExpense.bind(null, e.id)}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              <div className="mt-12 grid gap-10 lg:grid-cols-2">
-                <section aria-labelledby="balances-heading">
-                  <h2 id="balances-heading" className="stretch-semiwide text-xl font-bold">
-                    Who paid what
-                  </h2>
-                  <div className="mt-5">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Person</TableHead>
-                          <TableHead className="text-right">Paid</TableHead>
-                          <TableHead className="text-right">Share</TableHead>
-                          <TableHead className="text-right">Balance</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {accounts.balances.map((b) => (
-                          <TableRow key={b.userId}>
-                            <TableCell>{nameOf(b.userId)}</TableCell>
-                            <TableCell className="stretch-narrow text-right tabular-nums">{formatINR(paiseToRupees(b.paid))}</TableCell>
-                            <TableCell className="stretch-narrow text-right tabular-nums">{formatINR(paiseToRupees(b.share))}</TableCell>
-                            <TableCell
-                              className={`stretch-narrow text-right font-semibold tabular-nums ${b.balance > 0 ? "text-signal" : b.balance < 0 ? "text-ember" : "text-lichen"}`}
-                            >
-                              {b.balance === 0
-                                ? "Square"
-                                : `${b.balance > 0 ? "Owed " : "Owes "}${formatINR(paiseToRupees(Math.abs(b.balance)))}`}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </section>
-
-                <section aria-labelledby="settle-heading">
-                  <h2 id="settle-heading" className="stretch-semiwide text-xl font-bold">
-                    To settle up
-                  </h2>
-                  <p className="mt-2 text-sm text-lichen">If everyone splits these costs equally, these payments square it.</p>
-                  {transfers.length === 0 ? (
-                    <p className="mt-5 text-mist">Everyone is square.</p>
-                  ) : (
-                    <ul className="mt-5 divide-y divide-ridge border-y border-ridge">
-                      {transfers.map((t, i) => (
-                        <li key={i} className="flex flex-wrap items-baseline justify-between gap-3 py-3">
-                          <span>
-                            <span className="font-semibold">{nameOf(t.from)}</span> pays{" "}
-                            <span className="font-semibold">{nameOf(t.to)}</span>
-                          </span>
-                          <span className="stretch-narrow text-lg font-bold tabular-nums">{formatINR(paiseToRupees(t.amount))}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </div>
-            </>
-          )}
-        </TabsContent>
+        {/* Accounts -------------------------------------------------------- */}
+        {!isMeetup ? (
+          <TabsContent value="expenses">
+            <TripAccountsPanel trip={trip} payers={payers} adminId={adminId} />
+          </TabsContent>
+        ) : null}
 
         {/* Feedback -------------------------------------------------------- */}
         <TabsContent value="feedback">
@@ -495,11 +339,3 @@ function Count({ n }: { n: number }) {
   return <span className="stretch-narrow tabular-nums opacity-70">{n}</span>;
 }
 
-function Money({ label, paise }: { label: string; paise: number | null }) {
-  return (
-    <div className="bg-basalt p-5">
-      <dt className="text-sm text-lichen">{label}</dt>
-      <dd className="stretch-narrow mt-2 text-3xl font-bold tabular-nums">{paise === null ? "—" : formatINR(paiseToRupees(paise))}</dd>
-    </div>
-  );
-}
