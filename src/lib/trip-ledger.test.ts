@@ -96,4 +96,19 @@ describe("tripLedger", () => {
     });
     expect(l.members.map((m) => m.share)).toEqual([300, 600]);
   });
+
+  it("gives no share of the cost to a booking that paid but isn't travelling", () => {
+    const l = tripLedger({
+      bookings: [
+        { registrationId: "a", userId: "a", weights: [], partySize: 1 },
+        { registrationId: "w", userId: "w", weights: [], partySize: 1, travelling: false },
+      ],
+      payments: [{ registrationId: "w", heldById: "org", amountPaise: 4500 }],
+      expenses: [{ paidById: "org", amountPaise: 1000, category: "Food" }],
+    });
+    expect(l.members.map((m) => [m.share, m.balance])).toEqual([
+      [1000, -1000],
+      [0, 4500],
+    ]);
+  });
 });

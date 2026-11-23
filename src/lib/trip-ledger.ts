@@ -14,6 +14,8 @@ export type LedgerBooking = {
   weights: number[];
   /** Travellers in the booking (used when no prices are set). */
   partySize: number;
+  /** False for bookings that paid but aren't travelling (withdrawn, waitlisted): they share no cost. */
+  travelling?: boolean;
 };
 export type LedgerPayment = { registrationId: string; heldById: string; amountPaise: number };
 export type LedgerExpense = { paidById: string; amountPaise: number; category: string };
@@ -67,7 +69,7 @@ export function tripLedger({
   // Weight by price band when the trip has prices, otherwise one per traveller.
   const priced = bookings.some((b) => b.weights.some((w) => w > 0));
   const weights = bookings.map((b) =>
-    priced ? b.weights.reduce((a, w) => a + Math.max(0, w), 0) : Math.max(1, b.partySize),
+    b.travelling === false ? 0 : priced ? b.weights.reduce((a, w) => a + Math.max(0, w), 0) : Math.max(1, b.partySize),
   );
   const shares = allocate(totalCost, weights);
 
