@@ -4,7 +4,7 @@ import { CalendarStudio } from "@/components/calendar/calendar-studio";
 export const metadata: Metadata = {
   title: "2027 calendar",
   description:
-    "Sanchari Chennai's 2027 calendar: Tamil Nadu public holidays, long weekends and the group's one-day trips, with members' photos. Save any month as a phone wallpaper or download the year.",
+    "Sanchari Chennai's 2027 calendar: Tamil Nadu and Kerala holidays, Malayalam dates and stars, long weekends and the group's one-day trips, with members' photos. Save any month as a phone wallpaper or download the year.",
 };
 
 export default function CalendarPage() {
@@ -14,7 +14,8 @@ export default function CalendarPage() {
       <div className="measure mt-5 space-y-3 text-lg text-lichen">
         <p>
           Every Tamil Nadu public holiday, the long weekends, the days where one day of leave gives you four or five days
-          off, and Sanchari&apos;s one-day trips on 26 January, 15 August and 2 October.
+          off, and Sanchari&apos;s one-day trips on 26 January, 15 August and 2 October. Each day also shows its
+          Malayalam date and star (നക്ഷത്രം), with Kerala&apos;s holidays, Onam and Vishu.
         </p>
         <p>
           The photos come from members&apos; trips and are mixed differently for each of you. Save any month as a phone
@@ -25,7 +26,9 @@ export default function CalendarPage() {
         <CalendarStudio />
       </div>
       <p className="mt-14 text-xs text-lichen">
-        Holidays from the Tamil Nadu Government list, G.O.(Ms.) No.613, Public (Miscellaneous) Department, 6 October 2026.
+        Holidays from the Tamil Nadu Government list, G.O.(Ms.) No.613, Public (Miscellaneous) Department, 6 October 2026,
+        and the Kerala Government list, G.O.(P) No.22/2026/GAD, 1 October 2026. Malayalam dates follow the sankramam rule
+        and stars are those at sunrise in Thiruvananthapuram.
       </p>
     </main>
   );
