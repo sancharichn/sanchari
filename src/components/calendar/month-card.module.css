@@ -1,0 +1,90 @@
+/* The Sanchari 2027 calendar month, "Aqua Coast": a 360 × 780 phone screen, exported at 3× (1080 × 2340). */
+.phone {
+  --bg: #eef6f3;
+  --ink: #0f3b3a;
+  --muted: #52706c;
+  --hol: #c94b2f;
+  --holText: #b23e25;
+  --holInk: #ffffff;
+  --trip: #4fbdb3;
+  --tripInk: #06302d;
+  --band: #cbe9e3;
+  --bandBridge: #dff0ec;
+  --rule: #cfe3de;
+  width: 360px;
+  height: 780px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+}
+.photo {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 170px;
+  overflow: hidden;
+  border-bottom-left-radius: 50% 40px;
+  border-bottom-right-radius: 50% 40px;
+  background: #cfe3de;
+}
+.photoImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.brand {
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  width: 92px;
+  padding: 7px 10px 5px;
+  border-radius: 14px;
+  background: rgba(15, 59, 58, 0.62);
+  line-height: 0;
+}
+.brand img { display: block; width: 100%; height: auto; }
+.head { padding: 14px 22px 4px; text-align: center; }
+.month { display: block; font-weight: 800; font-stretch: 125%; font-size: 30px; letter-spacing: 6px; text-transform: uppercase; line-height: 1.1; }
+.year { display: block; margin-top: 2px; font-size: 11px; letter-spacing: 6px; color: var(--muted); font-weight: 600; }
+.grid { padding: 4px 18px 0; display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.dow { text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.dowSun { color: var(--holText); }
+.cell { position: relative; height: 33px; display: grid; place-items: center; }
+.n { position: relative; z-index: 2; width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums lining-nums; }
+.sun .n { color: var(--holText); }
+.hol .n { background: var(--hol); color: var(--holInk); font-weight: 700; }
+.trip .n { background: var(--trip); color: var(--tripInk); font-weight: 700; box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px var(--trip); }
+.leave .n { outline: 1.5px dashed var(--hol); outline-offset: -1px; }
+.band { position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 0; right: 0; background: var(--band); }
+.bandBridge { background: var(--bandBridge); }
+.bandStart { left: 4px; border-top-left-radius: 15px; border-bottom-left-radius: 15px; }
+.bandEnd { right: 4px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; }
+.list { margin: 8px 18px 0; padding-top: 9px; border-top: 1px solid var(--rule); display: grid; gap: 6px; flex: none; align-content: start; }
+.item { display: grid; grid-template-columns: 20px 50px 1fr; align-items: center; gap: 8px; font-size: 12px; line-height: 1.25; }
+.item img { width: 20px; height: auto; }
+.when { font-weight: 700; font-size: 11.5px; color: var(--holText); white-space: nowrap; }
+.sub { display: block; color: var(--muted); font-size: 10.5px; }
+.pill { display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 2px 6px; border-radius: 999px; text-transform: uppercase; vertical-align: 1px; margin-right: 3px; }
+.pillTrip { background: var(--trip); color: var(--tripInk); }
+.pillWeekend { background: var(--band); color: var(--ink); margin-left: 3px; margin-right: 0; }
+.pillLeave { border: 1px dashed var(--hol); color: var(--holText); }
+.leaveIcon { width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--hol); color: var(--holText); font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+.quiet { color: var(--muted); font-size: 12px; font-style: italic; }
+.legend { flex: none; display: flex; gap: 11px; justify-content: center; padding: 6px 10px 0; font-size: 9px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.dotHol { background: var(--hol); }
+.dotTrip { background: var(--trip); }
+.dotWeekend { width: 15px; border-radius: 5px; background: var(--band); }
+.dotLeave { border: 1px dashed var(--hol); }
+.foot { flex: none; text-align: center; white-space: nowrap; padding: 8px 18px 14px; font-size: 8.5px; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; font-stretch: 115%; }
