@@ -7,6 +7,7 @@ import { MONTH_NAMES } from "@/lib/calendar-2027";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 import { PhotoPicker } from "./photo-picker";
+import { WallpaperSheet, canShareFile, phoneKind, type PhoneKind, type Wallpaper } from "./wallpaper-sheet";
 
 const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen
 
@@ -19,6 +20,11 @@ function save(dataUrl: string, filename: string) {
   a.remove();
 }
 
+async function toFile(dataUrl: string, filename: string) {
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], filename, { type: "image/jpeg" });
+}
+
 /** Each visitor's own 2027 calendar: random photos, any month as a wallpaper, the year as a PDF. */
 export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   // Same photos on the server and the first render, then a random mix in the browser.
@@ -27,6 +33,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   const [status, setStatus] = useState("");
   const cards = useRef<Array<HTMLDivElement | null>>([]);
   const warmed = useRef(false);
+  const [sheet, setSheet] = useState<{ wallpaper: Wallpaper; kind: PhoneKind; shared: boolean } | null>(null);
 
   useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
 
@@ -43,12 +50,33 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
     return toJpeg(node, opts);
   }, []);
 
+  /** Opens the phone's Share menu. Returns false when the browser wants a fresh tap first. */
+  async function share(wallpaper: Wallpaper, kind: PhoneKind) {
+    try {
+      await navigator.share({ files: [wallpaper.file], title: `Sanchari 2027 · ${wallpaper.monthName}` });
+      setSheet({ wallpaper, kind, shared: true });
+    } catch {
+      // They closed the Share menu, or the browser wanted a fresh tap because making the
+      // picture took a moment (NotAllowedError). Either way, offer a button to share it.
+      setSheet({ wallpaper, kind, shared: false });
+    }
+  }
+
   async function wallpaper(month: number) {
     setBusy(`m${month}`);
     setStatus(`Making your ${MONTH_NAMES[month]} wallpaper…`);
+    const filename = `sanchari-2027-${String(month + 1).padStart(2, "0")}-${MONTH_NAMES[month].toLowerCase()}.jpg`;
     try {
-      save(await render(month), `sanchari-2027-${String(month + 1).padStart(2, "0")}-${MONTH_NAMES[month].toLowerCase()}.jpg`);
-      setStatus(`${MONTH_NAMES[month]} saved. On a phone, open it and choose "Use as wallpaper".`);
+      const url = await render(month);
+      const kind = phoneKind();
+      const file = kind ? await toFile(url, filename) : null;
+      if (kind && file && canShareFile(file)) {
+        setStatus("");
+        await share({ monthName: MONTH_NAMES[month], url, file }, kind);
+      } else {
+        save(url, filename);
+        setStatus(`${MONTH_NAMES[month]} saved. On a phone, open it and choose "Use as wallpaper".`);
+      }
     } catch {
       setStatus("That didn't work. Try again, or use another browser.");
     } finally {
@@ -92,7 +120,12 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
           <FileDown className="size-5" aria-hidden="true" />
           {busy === "pdf" ? "Making the PDF…" : "Download the year (PDF)"}
         </Button>
-        <Button size="lg" variant="outline" onClick={() => setPhotos(pickMonthPhotos(pool.length))} disabled={busy !== null}>
+        <Button
+          size="lg"
+          variant="outline"
+          onClick={() => setPhotos(pickMonthPhotos(pool.length))}
+          disabled={busy !== null}
+        >
           <Shuffle className="size-5" aria-hidden="true" />
           Shuffle the photos
         </Button>
@@ -117,8 +150,17 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <Button size="sm" onClick={() => void wallpaper(m)} disabled={busy !== null} aria-label={`Save ${name} as a wallpaper`}>
-                {busy === `m${m}` ? <Download className="size-4 animate-pulse" aria-hidden="true" /> : <ImageDown className="size-4" aria-hidden="true" />}
+              <Button
+                size="sm"
+                onClick={() => void wallpaper(m)}
+                disabled={busy !== null}
+                aria-label={`Save ${name} as a wallpaper`}
+              >
+                {busy === `m${m}` ? (
+                  <Download className="size-4 animate-pulse" aria-hidden="true" />
+                ) : (
+                  <ImageDown className="size-4" aria-hidden="true" />
+                )}
                 Wallpaper
               </Button>
               <PhotoPicker
@@ -133,6 +175,15 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
           </li>
         ))}
       </ol>
+      {sheet ? (
+        <WallpaperSheet
+          wallpaper={sheet.wallpaper}
+          kind={sheet.kind}
+          shared={sheet.shared}
+          onShare={() => void share(sheet.wallpaper, sheet.kind)}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
     </div>
   );
 }
