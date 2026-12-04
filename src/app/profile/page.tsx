@@ -61,6 +61,23 @@ export default async function ProfilePage() {
         </ul>
       </section>
 
+      <section aria-labelledby="calendar-heading" className="mt-10 flex flex-wrap items-center gap-5 rounded-panel border border-[#4fbdb3]/40 bg-[linear-gradient(135deg,rgba(79,189,179,.14),rgba(17,31,34,.72))] p-5 sm:p-7">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/calendar/mark-cream.svg" alt="" className="w-14 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h2 id="calendar-heading" className="text-2xl font-bold">
+            Your 2027 calendar
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-lichen">
+            Holidays, long weekends and Sanchari trip days, with members&apos; photos mixed just for you. Save any month as a
+            phone wallpaper or download the year as a PDF.
+          </p>
+        </div>
+        <Link href="/calendar" className={buttonVariants({ className: "shrink-0" })}>
+          Open my calendar
+        </Link>
+      </section>
+
       <section aria-labelledby="personalization-heading" className="mt-10 rounded-panel border border-signal/20 bg-[linear-gradient(135deg,rgba(216,201,104,.08),rgba(17,31,34,.72))] p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-[.16em] text-signal">Personalisation</p><h2 id="personalization-heading" className="mt-2 text-2xl font-bold">Shape your Sanchari experience</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-lichen">Choose the outings and pace you enjoy. These choices reorder homepage recommendations and make departure and carpool information more relevant to you.</p><div className="mt-6"><PersonalizationForm defaults={{ preferredTripKinds: profile?.preferredTripKinds ?? [], travelPace: profile?.travelPace ?? null, homeArea: profile?.homeArea ?? null }} /></div></section>
 
       <section className="profile-journey mt-6 grid gap-3 sm:grid-cols-3" aria-label="Your travel snapshot">
