@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, FileDown, ImageDown, RefreshCw, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MONTH_NAMES } from "@/lib/calendar-2027";
-import { CALENDAR_PHOTO_COUNT, calendarPhoto, pickMonthPhotos } from "@/lib/calendar-photos";
+import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 
 const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen
-const first12 = Array.from({ length: 12 }, (_, i) => i + 1);
 
 function save(dataUrl: string, filename: string) {
   const a = document.createElement("a");
@@ -20,15 +19,15 @@ function save(dataUrl: string, filename: string) {
 }
 
 /** Each visitor's own 2027 calendar: random photos, any month as a wallpaper, the year as a PDF. */
-export function CalendarStudio() {
+export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   // Same photos on the server and the first render, then a random mix in the browser.
-  const [photos, setPhotos] = useState<number[]>(first12);
+  const [photos, setPhotos] = useState<number[]>(() => Array.from({ length: 12 }, (_, i) => i % pool.length));
   const [busy, setBusy] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const cards = useRef<Array<HTMLDivElement | null>>([]);
   const warmed = useRef(false);
 
-  useEffect(() => setPhotos(pickMonthPhotos()), []);
+  useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
 
   const render = useCallback(async (month: number) => {
     const node = cards.current[month];
@@ -78,7 +77,7 @@ export function CalendarStudio() {
 
   function changePhoto(month: number) {
     setPhotos((current) => {
-      const unused = Array.from({ length: CALENDAR_PHOTO_COUNT }, (_, i) => i + 1).filter((n) => !current.includes(n));
+      const unused = pool.map((_, i) => i).filter((n) => !current.includes(n));
       const next = [...current];
       next[month] = unused[Math.floor(Math.random() * unused.length)] ?? current[month];
       return next;
@@ -92,7 +91,7 @@ export function CalendarStudio() {
           <FileDown className="size-5" aria-hidden="true" />
           {busy === "pdf" ? "Making the PDF…" : "Download the year (PDF)"}
         </Button>
-        <Button size="lg" variant="outline" onClick={() => setPhotos(pickMonthPhotos())} disabled={busy !== null}>
+        <Button size="lg" variant="outline" onClick={() => setPhotos(pickMonthPhotos(pool.length))} disabled={busy !== null}>
           <Shuffle className="size-5" aria-hidden="true" />
           Shuffle the photos
         </Button>
@@ -112,7 +111,7 @@ export function CalendarStudio() {
                     cards.current[m] = el;
                   }}
                   month={m}
-                  photo={calendarPhoto(photos[m])}
+                  photo={pool[photos[m]].full}
                 />
               </div>
             </div>

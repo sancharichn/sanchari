@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarStudio } from "@/components/calendar/calendar-studio";
+import { getCalendarPhotoPool } from "@/lib/calendar-photo-pool";
 
 export const metadata: Metadata = {
   title: "2027 calendar",
@@ -7,7 +8,11 @@ export const metadata: Metadata = {
     "Sanchari Chennai's 2027 calendar: Tamil Nadu and Kerala holidays, Malayalam dates, long weekends and the group's one-day trips, with members' photos. Save any month as a phone wallpaper or download the year.",
 };
 
-export default function CalendarPage() {
+// The Drive listing is cached for ten minutes, like the gallery.
+export const revalidate = 600;
+
+export default async function CalendarPage() {
+  const pool = await getCalendarPhotoPool();
   return (
     <main id="main" className="container py-14 md:py-20">
       <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Your 2027 calendar</h1>
@@ -23,7 +28,7 @@ export default function CalendarPage() {
         </p>
       </div>
       <div className="mt-10">
-        <CalendarStudio />
+        <CalendarStudio pool={pool} />
       </div>
       <p className="mt-14 text-xs text-lichen">
         Holidays from the Tamil Nadu Government list, G.O.(Ms.) No.613, Public (Miscellaneous) Department, 6 October 2026,
