@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { CalendarPhoto } from "@/lib/calendar-photos";
 
-/** Choose the photo for one month from everything in the gallery Drive, or let chance pick. */
+/** Choose the photo for one month from the calendar photo folder, or let chance pick. */
 export function PhotoPicker({
   monthName,
   pool,
@@ -38,7 +38,7 @@ export function PhotoPicker({
         <DialogHeader>
           <DialogTitle>Choose your {monthName} photo</DialogTitle>
           <DialogDescription>
-            Every photo in the Sanchari gallery Drive. Pick one of yours, or let chance choose.
+            Every photo in Sanchari&apos;s calendar photo folder. Pick one of yours, or let chance choose.
           </DialogDescription>
         </DialogHeader>
         <div className="mt-2 flex flex-wrap items-center gap-3">
