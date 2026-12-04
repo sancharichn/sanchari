@@ -23,8 +23,10 @@ export default async function CalendarPage() {
           Malayalam date, with the Malayalam month and year and Kerala&apos;s holidays, Onam and Vishu.
         </p>
         <p>
-          The photos come from members&apos; trips and are mixed differently for each of you. Save any month as a phone
-          wallpaper, or download the whole year as a PDF.
+          The photos come from the Sanchari gallery on Google Drive, the same photos as the home page, and are mixed
+          differently for each of you. Press <strong className="text-mist">Photo</strong> under any month to put one of
+          your own trip photos there instead. Then save that month as a phone wallpaper, or download the whole year as a
+          PDF to print.
         </p>
       </div>
       <div className="mt-10">

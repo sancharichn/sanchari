@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, FileDown, ImageDown, RefreshCw, Shuffle } from "lucide-react";
+import { Download, FileDown, ImageDown, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MONTH_NAMES } from "@/lib/calendar-2027";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
+import { PhotoPicker } from "./photo-picker";
 
 const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen
 
@@ -120,10 +121,14 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
                 {busy === `m${m}` ? <Download className="size-4 animate-pulse" aria-hidden="true" /> : <ImageDown className="size-4" aria-hidden="true" />}
                 Wallpaper
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => changePhoto(m)} disabled={busy !== null} aria-label={`Change the ${name} photo`}>
-                <RefreshCw className="size-4" aria-hidden="true" />
-                Photo
-              </Button>
+              <PhotoPicker
+                monthName={name}
+                pool={pool}
+                current={photos[m]}
+                disabled={busy !== null}
+                onPick={(index) => setPhotos((current) => current.map((p, i) => (i === m ? index : p)))}
+                onRandom={() => changePhoto(m)}
+              />
             </div>
           </li>
         ))}
