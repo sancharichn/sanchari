@@ -62,9 +62,16 @@ try {
       await tx.$executeRawUnsafe('ALTER TABLE "Trip" ADD COLUMN IF NOT EXISTS "slug" TEXT');
       await tx.$executeRawUnsafe('CREATE UNIQUE INDEX IF NOT EXISTS "Trip_slug_key" ON "Trip" ("slug")');
     }
+    // Trip accounts: each expense can point at one receipt photo. The column is new and empty,
+    // so the unique index can't conflict; db push then adds the foreign key and the photo table.
+    const expenses = await tx.$queryRawUnsafe('SELECT to_regclass(\'"Expense"\')::text AS name');
+    if (expenses[0]?.name) {
+      await tx.$executeRawUnsafe('ALTER TABLE "Expense" ADD COLUMN IF NOT EXISTS "receiptId" TEXT');
+      await tx.$executeRawUnsafe('CREATE UNIQUE INDEX IF NOT EXISTS "Expense_receiptId_key" ON "Expense" ("receiptId")');
+    }
   });
 } catch (error) {
-  console.error("[db-sync] Payment request-key migration failed; no schema warnings will be bypassed.", error.message);
+  console.error("[db-sync] Unique-column pre-migration failed; no schema warnings will be bypassed.", error.message);
   process.exitCode = 1;
 } finally {
   await migrationClient.$disconnect();
