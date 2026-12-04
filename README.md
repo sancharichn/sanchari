@@ -43,6 +43,7 @@ Every form asks the same standard questions, so trips can be compared: overall s
 ## 2027 calendar
 
 - `/calendar` (linked from the menu and the profile page) shows Sanchari's 2027 calendar: Tamil Nadu Government public holidays (G.O.(Ms.) No.613), long weekends, days where one day of leave makes a long break, and the group's one-day trips on 26 Jan, 15 Aug and 2 Oct (`src/lib/calendar-2027.ts`).
+- Every day also shows its Malayalam (Kollavarsham) date and star, and Kerala Government holidays (G.O.(P) No.22/2026/GAD) are listed in Malayalam (`src/lib/malayalam-2027.ts`). Months start by the sankramam rule (before 3/5 of the daytime → that day); the star is the one at sunrise in Thiruvananthapuram. The tables were worked out with the Swiss Ephemeris (Lahiri) and checked against a published 2027 Malayalam calendar; for 2028 they need regenerating.
 - Each visitor gets 12 random photos from `public/calendar/photos` (members' photos, shrunk to 1200px), can shuffle or swap a month's photo, save any month as a 1080 × 2340 phone wallpaper, or download the year as a 12-page PDF. Pages are drawn in the browser with `html-to-image` and `jsPDF`; nothing runs on the server.
 - To change the photos, replace the numbered JPEGs and update `CALENDAR_PHOTO_COUNT` in `src/lib/calendar-photos.ts`. For 2028, add that year's holidays and trip days to a new data file.
 
