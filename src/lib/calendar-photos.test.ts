@@ -18,21 +18,22 @@ describe("calendar photos", () => {
     expect(pickMonthPhotos(5)).toHaveLength(12);
   });
 
-  it("uses landing and gallery photos from Drive, without repeats or small images", () => {
+  it("uses only the calendar folder's photos, without repeats or small images", () => {
     const albums = [
-      { name: "Latest", images: Array.from({ length: 12 }, (_, i) => img(`g${i}`)) },
+      { name: "Calendar photos", images: [img("hero"), ...Array.from({ length: 3 }, (_, i) => img(`g${i}`))] },
       { name: "Jawadhu Hills", images: [img("g0"), img("tiny", 640, 480), img("unknown", null, null)] },
     ];
-    const pool = buildCalendarPool([img("hero")], albums);
-    expect(pool[0]).toMatchObject({ id: "hero", full: "/f/hero", thumb: "/t/hero", album: "Home page" });
+    const pool = buildCalendarPool(albums);
+    expect(pool[0]).toMatchObject({ id: "hero", full: "/f/hero", thumb: "/t/hero", album: "Calendar photos" });
+    expect(pool).toHaveLength(5);
     expect(pool.map((p) => p.id)).not.toContain("tiny");
     expect(pool.filter((p) => p.id === "g0")).toHaveLength(1);
     expect(pool.find((p) => p.id === "unknown")?.album).toBe("Jawadhu Hills");
     expect(pool.some((p) => p.id.startsWith("bundled-"))).toBe(false);
   });
 
-  it("falls back to the bundled members' photos when Drive has too few", () => {
-    const pool = buildCalendarPool([], []);
+  it("falls back to the bundled members' photos only when the folder gives nothing", () => {
+    const pool = buildCalendarPool([{ name: "Calendar photos", images: [img("tiny", 640, 480)] }]);
     expect(pool).toHaveLength(CALENDAR_PHOTO_COUNT);
     expect(pool[0].full).toBe("/calendar/photos/01.jpg");
   });

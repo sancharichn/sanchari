@@ -15,6 +15,8 @@ const FOLDER_MIME = "application/vnd.google-apps.folder";
 const DRIVE_ID = /^[A-Za-z0-9_-]{10,200}$/;
 const DEFAULT_SHOP_FOLDER_ID = "1Ssm1xXGCx2l6GOt3E06JXjxBkbKhZSAq";
 const DEFAULT_LANDING_FOLDER_ID = "10_ngz_ChhvN1kP4xlguYpr4ttCwnzDw6";
+/** The calendar takes its photos from this folder only (the home page's photo folder). */
+const DEFAULT_CALENDAR_FOLDER_ID = "10_ngz_ChhvN1kP4xlguYpr4ttCwnzDw6";
 const SHOP_FOLDER_NAMES = new Set(["shop", "shops", "shop merchandise", "merchandise", "sanchari shop"]);
 
 export const GALLERY_WIDTHS = [480, 960, 1600] as const;
@@ -192,6 +194,36 @@ export async function getLandingPhotos(limit = 6): Promise<GalleryImage[]> {
     return photos.slice(0, limit);
   } catch (error) {
     console.error("[landing] Could not load landing photos", error);
+    return [];
+  }
+}
+
+async function loadCalendarAlbums(folderId: string): Promise<GalleryAlbum[]> {
+  const token = await getGoogleAccessToken(DRIVE_READONLY_SCOPE);
+  if (!token) return [];
+  const top = await listChildren(folderId, token, 600);
+  const folders = top.filter((file) => file.mimeType === FOLDER_MIME).slice(0, 30);
+  const loose = top.filter((file) => file.mimeType !== FOLDER_MIME);
+  const nested = await Promise.all(folders.map((folder) => listChildren(folder.id, token, 300)));
+  const albums: GalleryAlbum[] = [
+    { id: folderId, name: "Calendar photos", images: loose.map((file, i) => toImage(file, "the calendar photos", i)) },
+    ...folders.map((folder, f) => ({
+      id: folder.id,
+      name: folder.name,
+      images: nested[f].filter((file) => file.mimeType !== FOLDER_MIME).map((file, i) => toImage(file, folder.name, i)),
+    })),
+  ];
+  return albums.filter((album) => album.images.length > 0);
+}
+
+/** Photos for the 2027 calendar: only the calendar folder (photos in it, and in its subfolders as albums). */
+export async function getCalendarAlbums(): Promise<GalleryAlbum[]> {
+  const folderId = process.env.GOOGLE_DRIVE_CALENDAR_FOLDER_ID?.trim() || DEFAULT_CALENDAR_FOLDER_ID;
+  if (!DRIVE_ID.test(folderId) || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return [];
+  try {
+    return await unstable_cache(() => loadCalendarAlbums(folderId), ["calendar-photos-v1", folderId], { revalidate: 600 })();
+  } catch (error) {
+    console.error("[calendar] Could not load calendar photos", error);
     return [];
   }
 }

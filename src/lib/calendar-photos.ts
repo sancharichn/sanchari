@@ -1,7 +1,7 @@
 /**
- * Photos for the 2027 calendar. They come from the same Google Drive as the home page: the
- * landing folder and every gallery album. The members' photos bundled in public/calendar/photos
- * (numbered 01.jpg upwards) are only a fallback for when Drive can't be reached.
+ * Photos for the 2027 calendar. They come from one Google Drive folder only (the home page's
+ * photo folder; subfolders become albums). The members' photos bundled in public/calendar/photos
+ * (numbered 01.jpg upwards) are only a fallback for when that folder can't be reached or is empty.
  */
 export const CALENDAR_PHOTO_COUNT = 59;
 
@@ -24,10 +24,11 @@ export function bundledCalendarPhotos(): CalendarPhoto[] {
 }
 
 /**
- * Landing photos first, then every gallery album, without repeats or small images. Tops up
- * with the bundled photos when Drive gives fewer than a year's worth.
+ * Every photo in the calendar folder, album by album, without repeats or small images. Only
+ * when the folder gives nothing usable does it fall back to the bundled photos; a small folder
+ * repeats its photos rather than mixing in others (see pickMonthPhotos).
  */
-export function buildCalendarPool(landing: DriveImage[], albums: Array<{ name: string; images: DriveImage[] }>): CalendarPhoto[] {
+export function buildCalendarPool(albums: Array<{ name: string; images: DriveImage[] }>): CalendarPhoto[] {
   const seen = new Set<string>();
   const pool: CalendarPhoto[] = [];
   const add = (image: DriveImage, album: string) => {
@@ -36,9 +37,8 @@ export function buildCalendarPool(landing: DriveImage[], albums: Array<{ name: s
     seen.add(image.id);
     pool.push({ id: image.id, thumb: image.src[480], full: image.src[1600], album });
   };
-  for (const image of landing) add(image, "Home page");
-  for (const album of albums) for (const image of album.images) add(image, album.name === "Latest" ? "Gallery" : album.name);
-  return pool.length >= 12 ? pool : [...pool, ...bundledCalendarPhotos()];
+  for (const album of albums) for (const image of album.images) add(image, album.name);
+  return pool.length > 0 ? pool : bundledCalendarPhotos();
 }
 
 /** Twelve different picks (indexes into a pool) in a random order. `random` is injectable for tests. */
