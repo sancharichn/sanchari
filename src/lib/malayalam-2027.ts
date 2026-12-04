@@ -7,7 +7,7 @@
  * Thiruvananthapuram. Worked out with the Swiss Ephemeris (Lahiri ayanamsa) and checked
  * day by day against a published 2027 Malayalam calendar (see the tests).
  */
-import { iso, type Day } from "./calendar-2027";
+import { WEEKDAYS, daysInMonth, iso, weekday, type Day } from "./calendar-2027";
 
 export const ML_MONTHS = [
   "മേടം",
@@ -145,3 +145,24 @@ export const KERALA_HOLIDAYS_2027: Record<string, { ml: string; sameAsTn?: boole
   "2027-10-28": { ml: "ദീപാവലി", sameAsTn: true },
   "2027-12-25": { ml: "ക്രിസ്മസ്", sameAsTn: true },
 };
+
+export type KeralaRow = { kind: "kerala"; day: number; when: string; names: string[]; major: boolean };
+
+/** Kerala holidays a month's list adds: days Tamil Nadu doesn't already show, back-to-back days on one row. */
+export function keralaRows(month: number): KeralaRow[] {
+  const rows: Array<KeralaRow & { last: number }> = [];
+  for (let d = 1; d <= daysInMonth(2027, month); d++) {
+    const h = KERALA_HOLIDAYS_2027[iso({ y: 2027, m: month, d })];
+    if (!h || h.sameAsTn) continue;
+    const prev = rows[rows.length - 1];
+    if (prev && prev.last === d - 1) {
+      prev.names.push(h.ml);
+      prev.last = d;
+      prev.major ||= Boolean(h.major);
+    } else rows.push({ kind: "kerala", day: d, when: "", names: [h.ml], major: Boolean(h.major), last: d });
+  }
+  return rows.map(({ last, ...r }) => {
+    const wd = WEEKDAYS[weekday({ y: 2027, m: month, d: r.day })];
+    return { ...r, when: last === r.day ? `${wd} ${r.day}` : `${wd} ${r.day}–${last}` };
+  });
+}

@@ -119,8 +119,8 @@ export const formatSpan = (a: Day, b: Day) =>
   `${WEEKDAYS[weekday(a)]} ${a.d} – ${WEEKDAYS[weekday(b)]} ${b.d}${a.m !== b.m ? ` ${MONTH_NAMES[b.m].slice(0, 3)}` : ""}`;
 
 export type MonthRow =
-  | { kind: "holiday"; when: string; names: string[]; trip: boolean; longWeekend?: { days: number; label: string } }
-  | { kind: "bridge"; when: string; days: number; label: string };
+  | { kind: "holiday"; day: number; when: string; names: string[]; trip: boolean; longWeekend?: { days: number; label: string } }
+  | { kind: "bridge"; day: number; when: string; days: number; label: string };
 
 /** What a month's list shows: back-to-back holidays share a row, a long weekend rides on its first holiday. */
 export function monthRows(year: number, month: number, holidays = HOLIDAYS_2027, trips = TRIP_DAYS_2027): MonthRow[] {
@@ -144,10 +144,10 @@ export function monthRows(year: number, month: number, holidays = HOLIDAYS_2027,
       longWeekend = { days: run.days, label: formatSpan(run.start, run.end) };
     }
     const when = sameDay(g.start, g.end) ? formatDay(g.start) : `${WEEKDAYS[weekday(g.start)]} ${g.start.d}–${g.end.d}`;
-    return { kind: "holiday", when, names: g.names, trip: iso(g.start) in trips, longWeekend };
+    return { kind: "holiday", day: g.start.d, when, names: g.names, trip: iso(g.start) in trips, longWeekend };
   });
   for (const b of oneDayBridges(year, holidays).filter((b) => b.leave.m === month)) {
-    rows.push({ kind: "bridge", when: formatDay(b.leave), days: b.days, label: formatSpan(b.start, b.end) });
+    rows.push({ kind: "bridge", day: b.leave.d, when: formatDay(b.leave), days: b.days, label: formatSpan(b.start, b.end) });
   }
   return rows;
 }
