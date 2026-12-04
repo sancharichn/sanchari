@@ -28,7 +28,7 @@
 .photo {
   position: relative;
   flex: 1 1 auto;
-  min-height: 118px;
+  min-height: 160px;
   overflow: hidden;
   border-bottom-left-radius: 50% 40px;
   border-bottom-right-radius: 50% 40px;
@@ -61,13 +61,13 @@
 .grid { padding: 4px 18px 0; display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
 .dow { text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
 .dowSun { color: var(--holText); }
-.cell { position: relative; height: 41px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 2px; }
-.n { position: relative; z-index: 2; width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums lining-nums; }
+.cell { position: relative; height: 34px; display: grid; place-items: center; }
+.n { position: relative; z-index: 2; width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums lining-nums; }
 .sun .n { color: var(--holText); }
 .hol .n { background: var(--hol); color: var(--holInk); font-weight: 700; }
 .trip .n { background: var(--trip); color: var(--tripInk); font-weight: 700; box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px var(--trip); }
 .leave .n { outline: 1.5px dashed var(--hol); outline-offset: -1px; }
-.band { position: absolute; z-index: 1; top: 1px; bottom: 1px; left: 0; right: 0; background: var(--band); }
+.band { position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 0; right: 0; background: var(--band); }
 .bandBridge { background: var(--bandBridge); }
 .bandStart { left: 4px; border-top-left-radius: 15px; border-bottom-left-radius: 15px; }
 .bandEnd { right: 4px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; }
@@ -91,10 +91,9 @@
 .dotLeave { border: 1px dashed var(--hol); }
 .foot { flex: none; text-align: center; white-space: nowrap; padding: 8px 18px 14px; font-size: 8.5px; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; font-stretch: 115%; }
 
-/* Malayalam layer: date in the corner, star under the number. */
-.mlDate { position: absolute; z-index: 3; top: 0; right: 1px; font-size: 7.5px; font-weight: 600; color: #3b5753; line-height: 1; }
+/* Malayalam layer: the Malayalam date in the corner of each day. */
+.mlDate { position: absolute; z-index: 3; top: 1px; right: 1px; font-size: 7.5px; font-weight: 600; color: #3b5753; line-height: 1; }
 .mlDateStart { color: var(--ink); font-weight: 800; }
-.star { position: relative; z-index: 2; margin-top: 1px; font-size: 6.6px; line-height: 1.05; color: #3b5753; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: clip; }
 .kerala .n { box-shadow: inset 0 0 0 1.6px var(--hol); color: var(--holText); font-weight: 700; }
 .major .n { background: var(--gold); color: var(--goldInk); box-shadow: none; font-weight: 800; }
 .hol.major .n { background: var(--gold); color: var(--goldInk); }
@@ -102,4 +101,3 @@
 .mlName { font-size: 11.5px; }
 .majorName { font-weight: 800; color: #8a5a00; }
 .dotKerala { box-shadow: inset 0 0 0 1.4px var(--hol); }
-.monthStartNote { font-size: 9.5px; color: var(--muted); text-align: center; padding: 3px 18px 0; }

@@ -15,7 +15,7 @@ import {
   weekday,
   type Day,
 } from "@/lib/calendar-2027";
-import { KERALA_HOLIDAYS_2027, ML_STARS, keralaRows, malayalamDay, malayalamSpan } from "@/lib/malayalam-2027";
+import { KERALA_HOLIDAYS_2027, keralaRows, malayalamDay, malayalamSpan } from "@/lib/malayalam-2027";
 import "@fontsource-variable/noto-sans-malayalam";
 import s from "./month-card.module.css";
 
@@ -66,7 +66,6 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
         ) : null}
         <span className={cx(s.mlDate, ml.monthStart && s.mlDateStart)}>{ml.date}</span>
         <span className={s.n}>{d}</span>
-        <span className={cx(s.star, s.ml)}>{ML_STARS[ml.star]}</span>
       </div>,
     );
   }
