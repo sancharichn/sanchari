@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { BottomTabs } from "@/components/site/bottom-tabs";
+import { navLinksFor } from "@/components/site/nav-config";
 import { LaunchIntro } from "@/components/site/launch-intro";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteHeader user={user} />
           <div className="site-page-shell flex-1">{children}</div>
           <SiteFooter />
-          <BottomTabs signedIn={Boolean(user)} />
+          <BottomTabs signedIn={Boolean(user)} links={navLinksFor(user?.role === "ADMIN")} />
         </MotionProvider>
       </body>
     </html>

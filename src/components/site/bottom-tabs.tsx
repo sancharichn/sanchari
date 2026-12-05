@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleHelp, Home, Images, Map, UserRound, LayoutDashboard, Users, MessageSquare, Globe } from "lucide-react";
+import { CalendarDays, Home, Images, Map, LayoutDashboard, Users, MessageSquare, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isActivePath } from "./nav-config";
+import { MobileNav } from "./mobile-nav";
+import { isActivePath, type NavLink } from "./nav-config";
 
-/** App-style tabs along the bottom on phones. Feedback and Organiser stay in the menu. */
-export function BottomTabs({ signedIn }: { signedIn: boolean }) {
+/** The phone menu: four main pages and a Menu tab that opens every page. */
+export function BottomTabs({ signedIn, links }: { signedIn: boolean; links: NavLink[] }) {
   const pathname = usePathname();
   const admin = pathname === "/admin" || pathname.startsWith("/admin/");
   const tabs = admin ? [
@@ -19,12 +20,10 @@ export function BottomTabs({ signedIn }: { signedIn: boolean }) {
   ] : [
     { href: "/", label: "Home", icon: Home },
     { href: "/trips", label: "Trips", icon: Map },
+    { href: "/calendar", label: "Calendar", icon: CalendarDays },
     { href: "/gallery", label: "Gallery", icon: Images },
-    { href: "/faq", label: "About", icon: CircleHelp },
-    signedIn
-      ? { href: "/profile", label: "You", icon: UserRound }
-      : { href: "/signin", label: "Sign in", icon: UserRound },
   ];
+  const tabClass = "flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-colors";
 
   return (
     <nav
@@ -39,10 +38,7 @@ export function BottomTabs({ signedIn }: { signedIn: boolean }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-colors",
-                  active ? "text-signal" : "text-lichen hover:text-mist",
-                )}
+                className={cn(tabClass, active ? "text-signal" : "text-lichen hover:text-mist")}
               >
                 <Icon className="size-5" aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} />
                 {label}
@@ -50,6 +46,11 @@ export function BottomTabs({ signedIn }: { signedIn: boolean }) {
             </li>
           );
         })}
+        {admin ? null : (
+          <li>
+            <MobileNav links={links} signedIn={signedIn} className={cn(tabClass, "text-lichen hover:text-mist")} />
+          </li>
+        )}
       </ul>
     </nav>
   );

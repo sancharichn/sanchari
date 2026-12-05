@@ -3,12 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import {
+  CalendarDays,
+  CircleHelp,
+  Home,
+  Images,
+  LayoutDashboard,
+  Map,
+  Menu,
+  MessageSquare,
+  NotebookPen,
+  ShoppingBag,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { isActivePath, type NavLink } from "./nav-config";
 
-export function MobileNav({ links, signedIn }: { links: NavLink[]; signedIn: boolean }) {
+const ICONS: Record<string, LucideIcon> = {
+  "/": Home,
+  "/trips": Map,
+  "/planner": NotebookPen,
+  "/calendar": CalendarDays,
+  "/gallery": Images,
+  "/feedback": MessageSquare,
+  "/faq": CircleHelp,
+  "/shop": ShoppingBag,
+  "/admin": LayoutDashboard,
+  "/profile": UserRound,
+  "/signin": UserRound,
+};
+
+/** The phone menu: the last tab of the bottom bar opens every page of the site. */
+export function MobileNav({ links, signedIn, className }: { links: NavLink[]; signedIn: boolean; className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -18,33 +46,34 @@ export function MobileNav({ links, signedIn }: { links: NavLink[]; signedIn: boo
   const all: NavLink[] = [
     { href: "/", label: "Home" },
     ...links,
+    { href: "/shop", label: "Pickup shop" },
     signedIn ? { href: "/profile", label: "Your trips and details" } : { href: "/signin", label: "Sign in" },
   ];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        className="inline-flex size-10 items-center justify-center rounded-[10px] border border-ridge text-mist md:hidden"
-        aria-label="Open menu"
-      >
-        <Menu className="size-5" aria-hidden="true" />
+      <DialogTrigger className={className} aria-label="Open the menu with all pages">
+        <Menu className="size-5" aria-hidden="true" strokeWidth={1.75} />
+        Menu
       </DialogTrigger>
-      <DialogContent className="top-4 max-w-none translate-y-0 data-[state=open]:slide-in-from-top-4">
+      <DialogContent className="bottom-4 top-auto max-h-[85dvh] max-w-none translate-y-0 overflow-y-auto data-[state=open]:slide-in-from-bottom-4">
         <DialogTitle className="text-base">Menu</DialogTitle>
         <nav aria-label="Main">
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-2 gap-2">
             {all.map((link) => {
               const active = link.href === "/" ? pathname === "/" : isActivePath(pathname, link.href);
+              const Icon = ICONS[link.href] ?? Menu;
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "stretch-semiwide block rounded-[10px] px-3 py-3 text-xl font-bold transition-colors hover:bg-white/[0.04]",
-                      active ? "text-signal" : "text-mist",
+                      "flex min-h-[4.5rem] flex-col justify-between gap-2 rounded-xl border p-3 text-sm font-semibold transition-colors hover:bg-white/[0.04]",
+                      active ? "border-signal/60 text-signal" : "border-ridge text-mist",
                     )}
                   >
+                    <Icon className="size-5" aria-hidden="true" />
                     {link.label}
                   </Link>
                 </li>

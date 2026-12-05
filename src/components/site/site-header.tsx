@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { CurrentUser } from "@/lib/session";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { MobileNav } from "./mobile-nav";
 import { navLinksFor } from "./nav-config";
 import { NavLinks } from "./nav-links";
 import { Wordmark } from "./wordmark";
@@ -22,17 +20,17 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
           {user ? (
             <Link
               href="/profile"
-              className="hidden items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-sm font-semibold text-mist transition-colors hover:bg-white/[0.06] md:inline-flex"
+              aria-label="Your trips and details"
+              className="inline-flex items-center gap-2.5 rounded-full p-1 text-sm font-semibold text-mist transition-colors hover:bg-white/[0.06] md:pr-3"
             >
-              <Avatar name={user.name} image={user.image} />
-              <span>Your trips</span>
+              <Avatar name={user.name} image={user.image} size={32} />
+              <span className="hidden md:inline">Your trips</span>
             </Link>
           ) : (
-            <Link href="/signin" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden md:inline-flex")}>
+            <Link href="/signin" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Sign in
             </Link>
           )}
-          <MobileNav links={links} signedIn={Boolean(user)} />
         </div>
       </nav>
     </header>
