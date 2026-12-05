@@ -40,6 +40,7 @@ export function HomeOpening({
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
   const first = memberName?.trim().split(/\s+/)[0];
+  const headline = slides[index]?.headline || "Travel with nature.";
   const stats = [
     { label: "members", value: members },
     { label: "trips together", value: tripsTogether },
@@ -69,8 +70,10 @@ export function HomeOpening({
       </div>
       <div className={s.openingCopy}>
         {signedIn ? <p className={s.kicker}>Welcome back{first ? `, ${first}` : ""}</p> : null}
-        <h1 id="home-title">Travel with nature.</h1>
-        <p className={s.lede}>Meetups, day trips and journeys with Chennai&apos;s volunteer travel community.</p>
+        {/* The original rotating lines, one per landing photo. */}
+        <h1 id="home-title" key={headline} className={s.headline}>
+          {headline}
+        </h1>
         <div className={s.actions}>
           <Link href="/trips" className={buttonVariants({ size: "lg", className: "rounded-full" })}>
             Explore trips

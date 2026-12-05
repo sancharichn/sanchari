@@ -3,7 +3,10 @@ import { HomeOpening } from "@/components/home/home-opening";
 import homeStyles from "@/components/home/home.module.css";
 import { PersonalTrail } from "@/components/site/personal-trail";
 import { AlbumTile } from "@/components/home/album-tile";
-import { NewHere } from "@/components/home/new-here";
+import { HomeQuestions } from "@/components/site/home-questions";
+import { HowToJoin } from "@/components/site/how-to-join";
+import { HowWeTravel } from "@/components/site/how-we-travel";
+import { InstagramStrip } from "@/components/site/instagram-strip";
 import { QuoteCard } from "@/components/home/quote-card";
 import { Rail } from "@/components/home/rail";
 import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
@@ -73,6 +76,13 @@ export default async function HomePage() {
 
       {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
 
+      <div className={`glass-panel ${homeStyles.textPanel}`}>
+        <HowToJoin whatsappUrl={whatsappGroupUrl()} />
+      </div>
+      <div className={`glass-panel ${homeStyles.textPanel}`}>
+        <HowWeTravel />
+      </div>
+
 
       {galleryAlbums.length ? (
         <Rail id="trail" title="From the trail" href="/gallery" linkLabel="Gallery">
@@ -103,7 +113,12 @@ export default async function HomePage() {
         </Rail>
       ) : null}
 
-      <NewHere whatsappUrl={whatsappGroupUrl()} />
+      <div className={`glass-panel ${homeStyles.textPanel}`}>
+        <HomeQuestions />
+      </div>
+      <div className={`glass-panel ${homeStyles.textPanel}`}>
+        <InstagramStrip />
+      </div>
     </main>
   );
 }
