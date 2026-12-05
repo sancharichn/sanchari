@@ -11,7 +11,7 @@ import { UpcomingTripCarousel } from "@/components/trips/upcoming-trip-carousel"
 import { getGallery, getLandingPhotos, getLatestPhotos } from "@/lib/drive";
 import { getFeaturedReviews, getGroupNumbers, getRecentFeedback, getUpcomingTrips, reviewToCard } from "@/lib/queries";
 import { getCurrentUserSafe } from "@/lib/session";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, whatsappGroupUrl } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
 
@@ -69,7 +69,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <HowToJoin />
+      <HowToJoin whatsappUrl={whatsappGroupUrl()} />
       <HowWeTravel />
 
       <PhotoStrip photos={photos} stories={albums.filter(album => album.id !== "latest" && album.images.length > 0).map(album => ({ name: album.name, image: album.images[0] }))} />

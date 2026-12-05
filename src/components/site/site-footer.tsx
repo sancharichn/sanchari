@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
+import { CONTACT_EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, whatsappGroupUrl } from "@/lib/site";
 import { SanchariLogo } from "./wordmark";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const whatsapp = whatsappGroupUrl();
   return (
     <footer className="site-footer mt-24">
       <div aria-hidden="true" className="site-footer-orbit" />
@@ -71,6 +72,13 @@ export function SiteFooter() {
                 Instagram @{INSTAGRAM_HANDLE}
               </a>
             </li>
+            {whatsapp ? (
+              <li>
+                <a className="hover:text-mist" href={whatsapp} rel="noopener noreferrer" target="_blank">
+                  WhatsApp group
+                </a>
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>

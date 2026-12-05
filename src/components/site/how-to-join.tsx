@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { JOIN_STEPS, TREKS_NOTE } from "@/lib/joining";
+import { WhatsAppButton } from "./whatsapp-button";
 
 /** The steps to join, across the home page: a real sequence, so numbered waypoints joined by a line. */
-export function HowToJoin() {
+export function HowToJoin({ whatsappUrl = null }: { whatsappUrl?: string | null }) {
   const section = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -29,6 +30,12 @@ export function HowToJoin() {
         Everyone starts with a meetup, then moves on to longer trips step by step. It keeps every trip safe and helps
         the group get to know each other.
       </p>
+      {whatsappUrl ? (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <WhatsAppButton href={whatsappUrl} />
+          <span className="text-sm text-lichen">Meetups and trips are announced there first.</span>
+        </div>
+      ) : null}
       <ol className="mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
         {JOIN_STEPS.map((step, i) => (
           <li key={step.title} className="join-step relative grid grid-cols-[2.25rem_1fr] gap-x-4 md:block" style={{ animationDelay: `${i * 130}ms` }}>

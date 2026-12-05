@@ -76,6 +76,7 @@ Copy `.env.example` to `.env` for local work. On Vercel, add the same keys under
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client for "Sign in with Google" | Google Cloud, see below |
 | `ADMIN_EMAIL` | The organiser account | `sanchari.chn@gmail.com` |
 | `INSTAGRAM_HANDLE` | Shown in links | `sanchari.chennai` |
+| `WHATSAPP_GROUP_URL` | Invite link for the "Join our WhatsApp group" button (hidden when empty) | `https://chat.whatsapp.com/…` |
 | `INSTAGRAM_ACCESS_TOKEN` | Long-lived token for the feed (optional) | Meta app, see below |
 | `GOOGLE_DRIVE_FOLDER_ID` | The gallery folder (optional) | The folder's URL: `drive.google.com/drive/folders/<this part>` |
 | `GOOGLE_DRIVE_LANDING_FOLDER_ID` | Optional landing-carousel folder override | Defaults to the dedicated Sanchari landing folder; images must be at least 1 MB and 1600×900 |
