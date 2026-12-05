@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
+import type { JourneyTeaser } from "@/lib/featured-journeys";
 import type { TripListItem } from "@/lib/queries";
 import { dateBlock, formatDateRange } from "@/lib/format";
 import { tripPath } from "@/lib/trip-url";
 import { tripTypeLabel } from "@/lib/trips";
 import { SeatsMeter, StatusBadge } from "./trip-status";
 
-type Teaser = { id: string; title: string; location: string; dates: string; images: string[]; href: string };
+type Teaser = Pick<JourneyTeaser, "id" | "title" | "location" | "dates" | "images" | "href">;
 
 export function UpcomingTripCarousel({ trips, emptyText, teaser }: { trips: TripListItem[]; emptyText: React.ReactNode; teaser?: Teaser }) {
   const [index, setIndex] = useState(0);

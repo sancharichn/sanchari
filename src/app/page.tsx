@@ -13,6 +13,7 @@ import { getFeaturedReviews, getRecentFeedback, getUpcomingTrips, reviewToCard }
 import { getCurrentUserSafe } from "@/lib/session";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
+import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export default async function HomePage() {
 
   return (
     <main id="main" className="home-page">
-      <Hero next={upcoming[0] ?? null} signedIn={Boolean(user)} memberName={user?.name} slides={heroSlides} tripsCount={upcoming.length} photoCount={albums.reduce((total, album) => total + album.images.length, 0)} />
+      <Hero next={upcoming[0] ?? null} journey={FEATURED_JOURNEYS[0] ?? null} signedIn={Boolean(user)} memberName={user?.name} slides={heroSlides} tripsCount={upcoming.length + FEATURED_JOURNEYS.length} photoCount={albums.reduce((total, album) => total + album.images.length, 0)} />
 
       {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
 
@@ -53,18 +54,7 @@ export default async function HomePage() {
         <div className="mt-8">
           <UpcomingTripCarousel
             trips={personalisedUpcoming}
-            teaser={{
-              id: "sri-lanka-2027-teaser",
-              title: "International Trip to Sri Lanka 2027",
-              location: "Sigiriya · Kandy · Ella · Southern coast",
-              dates: "2027 · dates soon",
-              href: "/trips/international-trip-to-sri-lanka-2027",
-              images: [
-                "https://images.unsplash.com/photo-1711797750174-c3750dd9d7c9?auto=format&fit=crop&w=1200&q=85",
-                "https://images.unsplash.com/photo-1612862862126-865765df2ded?auto=format&fit=crop&w=1200&q=85",
-                "https://images.unsplash.com/photo-1705365256815-d3ed208fdc9f?auto=format&fit=crop&w=1200&q=85",
-              ],
-            }}
+            teaser={FEATURED_JOURNEYS[0]}
             emptyText={
               <>
                 No trips are open right now. New trips are announced on{" "}

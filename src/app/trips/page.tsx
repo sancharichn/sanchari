@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DepartureBoard } from "@/components/trips/departure-board";
+import { JourneyTeaserCard } from "@/components/trips/journey-teaser-card";
+import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
 import { TripCards } from "@/components/trips/trip-cards";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
@@ -19,9 +21,12 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
   const all = await getPublicTripGroups();
   const only = <T extends { kind: string }>(list: T[]) => (kind ? list.filter((t) => t.kind === kind) : list);
   const groups = { upcoming: only(all.upcoming), ongoing: only(all.ongoing), past: only(all.past) };
+  // Journeys with their own page (interest open, no dates yet) count as upcoming too.
+  const journeys = only(FEATURED_JOURNEYS);
+  const upcomingCount = groups.upcoming.length + journeys.length;
   const requested = searchParams.view as View | undefined;
   const initial: View =
-    requested && VIEWS.includes(requested) ? requested : groups.upcoming.length || !groups.ongoing.length ? "upcoming" : "ongoing";
+    requested && VIEWS.includes(requested) ? requested : upcomingCount || !groups.ongoing.length ? "upcoming" : "ongoing";
 
   return (
     <main id="main" className="mobile-glass-screen container py-14 md:py-20">
@@ -60,7 +65,7 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
       <Tabs key={kind ?? "all"} defaultValue={initial} className="mt-8">
         <TabsList aria-label="Trips by status">
           <TabsTrigger value="upcoming">
-            Upcoming <Count n={groups.upcoming.length} />
+            Upcoming <Count n={upcomingCount} />
           </TabsTrigger>
           <TabsTrigger value="ongoing">
             On the trail <Count n={groups.ongoing.length} />
@@ -71,7 +76,16 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
         </TabsList>
 
         <TabsContent value="upcoming">
-          <TripCards
+          {journeys.length ? (
+            <ul className="mb-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {journeys.map((journey) => (
+                <li key={journey.id}>
+                  <JourneyTeaserCard journey={journey} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {journeys.length && !groups.upcoming.length ? null : <TripCards
             trips={groups.upcoming}
             emptyText={
               <>
@@ -82,7 +96,7 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
                 first.
               </>
             }
-          />
+          />}
         </TabsContent>
         <TabsContent value="ongoing">
           <TripCards trips={groups.ongoing} emptyText="Nobody is out on a trip right now." />

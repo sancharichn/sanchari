@@ -8,9 +8,11 @@ import { KIND_PLURAL, TRIP_KINDS, tripTypeLabel } from "@/lib/trips";
 import { tripPath } from "@/lib/trip-url";
 import { RevealNumber } from "@/components/site/reveal-number";
 import { HeroBackdrop, type HeroSlide } from "@/components/site/hero-backdrop";
+import type { JourneyTeaser } from "@/lib/featured-journeys";
 
 export function Hero({
   next,
+  journey = null,
   signedIn,
   slides,
   memberName,
@@ -18,6 +20,8 @@ export function Hero({
   photoCount,
 }: {
   next: TripListItem | null;
+  /** A journey with interest open, shown as the next departure when no dated trip is open. */
+  journey?: JourneyTeaser | null;
   signedIn: boolean;
   slides: HeroSlide[];
   memberName?: string | null;
@@ -60,7 +64,7 @@ export function Hero({
         </div>
 
         <div className="flex flex-col">
-          <NextDeparture trip={next} />
+          <NextDeparture trip={next} journey={journey} />
         </div>
       </div>
 
@@ -107,8 +111,22 @@ function TripFinder() {
   );
 }
 
-function NextDeparture({ trip }: { trip: TripListItem | null }) {
+function NextDeparture({ trip, journey }: { trip: TripListItem | null; journey: JourneyTeaser | null }) {
   const cardClass = "departure-card relative z-10 block rounded-panel border border-white/20 bg-basalt/55 p-6 backdrop-blur-xl";
+
+  if (!trip && journey) {
+    return (
+      <Link href={journey.href} className={`${cardClass} group transition-colors hover:border-signal/60`}>
+        <p className="text-sm text-lichen">Next journey · interest open</p>
+        <p className="stretch-semiwide mt-2 text-2xl font-bold leading-tight text-mist transition-colors group-hover:text-signal">
+          {journey.title}
+        </p>
+        <p className="mt-2 text-sm text-mist/85">{journey.dates}</p>
+        <p className="text-sm text-lichen">{journey.location}</p>
+        <p className="mt-4 text-sm font-semibold text-signal">Register your interest</p>
+      </Link>
+    );
+  }
 
   if (!trip) {
     return (
