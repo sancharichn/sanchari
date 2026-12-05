@@ -7,7 +7,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Gallery" };
 
-export default async function GalleryPage() {
+export default async function GalleryPage({ searchParams }: { searchParams: { album?: string } }) {
   const albums = await getGallery();
 
   return (
@@ -31,7 +31,7 @@ export default async function GalleryPage() {
               </p>
             </div>
           ) : (
-            <GalleryJournal albums={albums} />
+            <GalleryJournal albums={albums} initialAlbumId={searchParams.album} />
           )}
         </div>
       </div>

@@ -60,3 +60,12 @@
 .posterText h3 { margin: .35rem 0 .2rem; font-size: 1.45rem; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; color: #fff; }
 .posterText p { margin: 0; font-size: .82rem; line-height: 1.4; color: rgb(242 242 236 / 80%); }
 .railEmpty { margin: 1rem 1.25rem 0; padding: 1.25rem; border: 1px dashed rgb(255 255 255 / 16%); border-radius: 1rem; font-size: .9rem; color: rgb(242 242 236 / 72%); }
+
+/* Album tiles */
+.album { position: relative; display: block; width: min(44vw, 14rem); aspect-ratio: 1; overflow: hidden; border-radius: .9rem; background: #111a1c; isolation: isolate; }
+.album > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+.album::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 80%), transparent 55%); }
+.album:hover > img { transform: scale(1.06); }
+.albumText { position: absolute; z-index: 2; left: .75rem; right: .75rem; bottom: .65rem; display: flex; flex-direction: column; }
+.albumText b { font-size: .95rem; font-weight: 800; line-height: 1.15; color: #fff; }
+.albumText small { font-size: .72rem; color: rgb(242 242 236 / 75%); }

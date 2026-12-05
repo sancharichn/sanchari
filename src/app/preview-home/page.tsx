@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { HomeOpening } from "@/components/home/home-opening";
 import homeStyles from "@/components/home/home.module.css";
-import { PhotoStrip } from "@/components/gallery/photo-strip";
+import { AlbumTile } from "@/components/home/album-tile";
 import { Rail } from "@/components/home/rail";
 import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
@@ -20,6 +20,6 @@ export default function HomePreview() {
     <Rail id="coming-up" title="Coming up" href="/trips" linkLabel="All trips">{[<TripPoster key="a" trip={trip} />, <TripPoster key="b" trip={{ ...trip, id: "preview-meetup", slug: "meetup", title: "Chennai community meetup", kind: "MEETUP", cover: { ...photo, src: { 480: "/calendar/photos/19.jpg", 960: "/calendar/photos/19.jpg", 1600: "/calendar/photos/19.jpg" } }, startDate: new Date("2027-01-10T00:00:00+05:30"), endDate: new Date("2027-01-10T00:00:00+05:30"), registered: 8, confirmed: 8 }} />, <JourneyPoster key="c" journey={{ ...FEATURED_JOURNEYS[0], images: ["/calendar/photos/53.jpg"] }} />]}</Rail>
     <PersonalTrail name="Mathew Jose" preferences={{ preferredTripKinds: ["STAY_BACK", "TREK"], travelPace: "BALANCED", homeArea: "Velachery", personalizationUpdatedAt: new Date() }} recommendation={trip} />
     <HowToJoin whatsappUrl="https://chat.whatsapp.com/preview" /><HowWeTravel />
-    <PhotoStrip photos={[photo]} stories={[{ name: "Jawadhu Hills · sample album", image: photo }, { name: "Community journeys · sample album", image: { ...photo, id: "preview-second" } }]} />
+    <Rail id="trail" title="From the trail" href="/gallery" linkLabel="Gallery">{([[33, "Skandhagiri"], [9, "Banasura"], [8, "Wayanad"], [45, "Mahabalipuram"], [59, "Ooty Parsons Valley"]] as const).map(([n, name]) => { const src = `/calendar/photos/${String(n).padStart(2, "0")}.jpg`; return <AlbumTile key={name} album={{ id: name, name, images: Array.from({ length: 12 }, (_, i) => ({ ...photo, id: `${name}${i}`, src: { 480: src, 960: src, 1600: src } })) }} />; })}</Rail>
   </main>;
 }

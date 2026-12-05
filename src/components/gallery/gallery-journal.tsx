@@ -26,8 +26,9 @@ function moments(images: GalleryImage[]): Moment[] {
 }
 
 /** A photo-led trip journal: album selection, a lead scene and cinematic viewing. */
-export function GalleryJournal({ albums }: { albums: GalleryAlbum[] }) {
-  const [albumId, setAlbumId] = useState(albums[0]?.id ?? "");
+export function GalleryJournal({ albums, initialAlbumId }: { albums: GalleryAlbum[]; initialAlbumId?: string }) {
+  // ?album=<id> (from the home page's album row) opens that album first.
+  const [albumId, setAlbumId] = useState(albums.find((a) => a.id === initialAlbumId)?.id ?? albums[0]?.id ?? "");
   const [index, setIndex] = useState<number | null>(null);
   const [leadIndex, setLeadIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);

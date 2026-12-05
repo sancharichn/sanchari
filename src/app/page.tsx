@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PhotoStrip } from "@/components/gallery/photo-strip";
 import { FromTheGroup } from "@/components/site/from-the-group";
 import { HomeOpening } from "@/components/home/home-opening";
 import homeStyles from "@/components/home/home.module.css";
@@ -8,9 +7,10 @@ import { HowToJoin } from "@/components/site/how-to-join";
 import { HowWeTravel } from "@/components/site/how-we-travel";
 import { InstagramStrip } from "@/components/site/instagram-strip";
 import { PersonalTrail } from "@/components/site/personal-trail";
+import { AlbumTile } from "@/components/home/album-tile";
 import { Rail } from "@/components/home/rail";
 import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
-import { getGallery, getLandingPhotos, getLatestPhotos } from "@/lib/drive";
+import { getGallery, getLandingPhotos } from "@/lib/drive";
 import { getFeaturedReviews, getGroupNumbers, getRecentFeedback, getUpcomingTrips, reviewToCard } from "@/lib/queries";
 import { getCurrentUserSafe } from "@/lib/session";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, whatsappGroupUrl } from "@/lib/site";
@@ -21,11 +21,10 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await getCurrentUserSafe();
-  const [upcoming, reviews, notes, photos, landingPhotos, albums, preferences, numbers] = await Promise.all([
+  const [upcoming, reviews, notes, landingPhotos, albums, preferences, numbers] = await Promise.all([
     getUpcomingTrips(6),
     getFeaturedReviews(3),
     getRecentFeedback(3, 4),
-    getLatestPhotos(5),
     getLandingPhotos(6),
     getGallery(),
     user ? prisma.user.findUnique({ where: { id: user.id }, select: { preferredTripKinds: true, travelPace: true, homeArea: true, personalizationUpdatedAt: true } }) : null,
@@ -36,6 +35,8 @@ export default async function HomePage() {
   const preferredKinds = preferences?.preferredTripKinds ?? [];
   const personalisedUpcoming = preferredKinds.length ? [...upcoming].sort((a, b) => Number(preferredKinds.includes(b.kind)) - Number(preferredKinds.includes(a.kind)) || a.startDate.getTime() - b.startDate.getTime()) : upcoming;
   const recommendation = personalisedUpcoming.find((trip) => preferredKinds.includes(trip.kind)) ?? personalisedUpcoming[0] ?? null;
+  // Trip albums for the "From the trail" row; loose photos ("Latest") have no album of their own.
+  const galleryAlbums = albums.filter((album) => album.id !== "latest" && album.images.length > 0);
   const heroMessages = ["Travel with nature.", "Journeys are better together.", "Find your next trail beyond the city.", "Leave every place better than we found it."];
   const heroSlides = landingPhotos.map((photo, index) => ({ id: photo.id, src: photo.src[1600], srcSet: `${photo.src[960]} 960w, ${photo.src[1600]} 1600w`, alt: photo.alt, headline: heroMessages[index % heroMessages.length], branded: index === 0 }));
 
@@ -78,7 +79,13 @@ export default async function HomePage() {
       <HowToJoin whatsappUrl={whatsappGroupUrl()} />
       <HowWeTravel />
 
-      <PhotoStrip photos={photos} stories={albums.filter(album => album.id !== "latest" && album.images.length > 0).map(album => ({ name: album.name, image: album.images[0] }))} />
+      {galleryAlbums.length ? (
+        <Rail id="trail" title="From the trail" href="/gallery" linkLabel="Gallery">
+          {galleryAlbums.map((album) => (
+            <AlbumTile key={album.id} album={album} />
+          ))}
+        </Rail>
+      ) : null}
 
       {user ? <section className="container mt-24" aria-labelledby="shop-heading"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-signal">Sanchari goods</p><h2 id="shop-heading" className="mt-2 text-3xl font-bold">Small things for the trail</h2><p className="mt-2 text-sm text-lichen">Key chains, car stickers, caps, seed pens and fridge magnets. Pickup only.</p></div><Link href="/shop" className="text-sm font-semibold text-signal underline">Browse the pickup shop</Link></div></section> : null}
 
