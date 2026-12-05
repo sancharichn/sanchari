@@ -40,7 +40,7 @@ export function Hero({
       <div className="hero-lower">
       <div className="hero-content container relative grid gap-4 py-5 md:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)] md:items-stretch md:gap-5 md:py-5">
         <div className="hero-action-panel rounded-panel border border-white/15 bg-basalt/55 p-5 backdrop-blur-md md:p-6">
-          {signedIn ? <p className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-signal">Welcome back{memberName ? `, ${memberName.trim().split(/\s+/)[0]}` : ""}</p> : <p className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-signal">Travel with nature</p>}
+          {signedIn ? <p className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-signal">Welcome back{memberName ? `, ${memberName.trim().split(/\s+/)[0]}` : ""}</p> : null}
           <div className="hero-actions flex flex-wrap gap-3">
             <Link href="/trips" className={buttonVariants({ size: "lg" })}>
               Explore trips

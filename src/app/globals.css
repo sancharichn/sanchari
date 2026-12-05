@@ -668,7 +668,9 @@
 .home-hero .hero-content { min-height: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
 .hero-lower .hero-action-panel, .hero-lower .departure-card { height: 100%; }
 @media (max-width: 767px) {
-  .hero-visual { height: 70svh; min-height: 32rem; max-height: 42rem; }
+  /* Short enough that "Explore trips" shows above the bottom menu on a first look. */
+  .hero-visual { height: 52svh; min-height: 22rem; max-height: 32rem; }
+  .home-hero .hero-stamp { display: none; }
   .hero-visual .hero-landscape { object-position: center; }
   .hero-visual .hero-slide-copy { top: 48%; right: 1.25rem; left: 1.25rem; }
   .hero-visual .hero-story-controls { top: auto; right: auto; bottom: 1rem; left: 1rem; transform: scale(.9); transform-origin: left bottom; }
