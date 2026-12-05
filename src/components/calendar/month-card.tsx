@@ -24,14 +24,17 @@ const bridges = oneDayBridges();
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
 
 /** One month of the Sanchari 2027 calendar, drawn at phone size (360 × 780). */
-export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: string }>(function MonthCard({ month, photo }, ref) {
+export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: string }>(function MonthCard(
+  { month, photo },
+  ref,
+) {
   const y = CALENDAR_YEAR;
   const first = weekday({ y, m: month, d: 1 });
   const days = daysInMonth(y, month);
   const rows = [...monthRows(y, month), ...keralaRows(month)].sort((a, b) => a.day - b.day);
 
   const cells = [];
-  for (let i = 0; i < first; i++) cells.push(<div key={`b${i}`} className={s.cell} />);
+  for (let i = 0; i < first; i++) cells.push(<div key={`b${i}`} className={cx(s.cell, s.blank)} />);
   for (let d = 1; d <= days; d++) {
     const x: Day = { y, m: month, d };
     const key = iso(x);
@@ -64,8 +67,8 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
             )}
           />
         ) : null}
-        <span className={cx(s.mlDate, ml.monthStart && s.mlDateStart)}>{ml.date}</span>
         <span className={s.n}>{d}</span>
+        <span className={cx(s.mlDate, ml.monthStart && s.mlDateStart)}>{ml.date}</span>
       </div>,
     );
   }
@@ -81,9 +84,12 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
         </span>
       </div>
       <div className={s.head}>
-        <span className={s.month}>{MONTH_NAMES[month]}</span>
-        <span className={s.year}>{y}</span>
-        <span className={cx(s.mlSpan, s.ml)}>{malayalamSpan(month)}</span>
+        <span className={s.num}>{String(month + 1).padStart(2, "0")}</span>
+        <span className={s.title}>
+          <span className={s.month}>{MONTH_NAMES[month]}</span>
+          <span className={s.year}>{y}</span>
+          <span className={cx(s.mlSpan, s.ml)}>{malayalamSpan(month)}</span>
+        </span>
       </div>
       <div className={s.grid}>
         {WEEKDAYS.map((w, i) => (
@@ -94,39 +100,37 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
         {cells}
       </div>
       <div className={s.list}>
-        {rows.length === 0 ? <p className={s.quiet}>No public holidays this month. Weekends are for the hills.</p> : null}
+        {rows.length === 0 ? (
+          <p className={s.quiet}>No public holidays this month. Weekends are for the hills.</p>
+        ) : null}
         {rows.map((r) =>
           r.kind === "holiday" ? (
             <div key={`h${r.day}`} className={s.item}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/calendar/mark-lagoon.svg" alt="" />
               <span className={s.when}>{r.when}</span>
               <span>
-                {r.trip ? <span className={cx(s.pill, s.pillTrip)}>Sanchari trip</span> : null}
+                {r.trip ? <b className={cx(s.tag, s.tagTrip)}>Sanchari trip</b> : null}
                 {r.names.join(" · ")}
-                {r.longWeekend ? <span className={cx(s.pill, s.pillWeekend)}>{r.longWeekend.days}-day weekend</span> : null}
-                {r.trip ? <span className={s.sub}>One-day trip with the group</span> : null}
-                {r.longWeekend ? <span className={s.sub}>{r.longWeekend.label}</span> : null}
+                {r.longWeekend ? (
+                  <b className={cx(s.tag, s.tagWeekend)}>
+                    {r.longWeekend.days}-day weekend · {r.longWeekend.label}
+                  </b>
+                ) : null}
               </span>
             </div>
           ) : r.kind === "kerala" ? (
             <div key={`k${r.day}`} className={s.item}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/calendar/mark-lagoon.svg" alt="" />
               <span className={s.when}>{r.when}</span>
-              <span className={cx(s.ml, s.mlName, r.major && s.majorName)}>
+              <span className={cx(s.ml, r.major && s.majorName)}>
                 {r.names.join(" · ")}
-                <span className={cx(s.pill, s.pillKerala)}>കേരളം</span>
+                <b className={cx(s.tag, s.tagKerala)}>കേരളം</b>
               </span>
             </div>
           ) : (
             <div key={`b${r.day}`} className={s.item}>
-              <span className={s.leaveIcon}>+1</span>
               <span className={s.when}>{r.when}</span>
               <span>
-                <span className={cx(s.pill, s.pillLeave)}>Take 1 day off</span>
-                {r.days} days off
-                <span className={s.sub}>{r.label}</span>
+                <b className={cx(s.tag, s.tagLeave)}>Take 1 day off</b>
+                {r.days} days off · {r.label}
               </span>
             </div>
           ),
@@ -134,26 +138,25 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
       </div>
       <div className={s.legend}>
         <span>
-          <i className={cx(s.dot, s.dotHol)} />
+          <i className={cx(s.key, s.keyHol)} />
           Holiday
         </span>
         <span>
-          <i className={cx(s.dot, s.dotKerala)} />
+          <i className={cx(s.key, s.keyKerala)} />
           Kerala
         </span>
         <span>
-          <i className={cx(s.dot, s.dotTrip)} />
+          <i className={cx(s.key, s.keyTrip)} />
           Sanchari trip
         </span>
         <span>
-          <i className={cx(s.dot, s.dotWeekend)} />
+          <i className={cx(s.key, s.keyWeekend)} />
           Long weekend
         </span>
         <span>
-          <i className={cx(s.dot, s.dotLeave)} />1 day off
+          <i className={cx(s.key, s.keyLeave)} />1 day off
         </span>
       </div>
-      <div className={s.foot}>Sanchari Chennai · Travel with nature</div>
     </div>
   );
 });
