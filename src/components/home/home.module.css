@@ -1,5 +1,6 @@
 /* The home page, "Rails": a short photo opening, then rows you swipe sideways. Dark and photo-led. */
-.home { background: #070c0d; color: #f2f2ec; padding-bottom: 3rem; }
+/* No fill of its own: the trail photo behind every page shows through (see .glass-panel in globals). */
+.home { color: #f2f2ec; padding-bottom: 3rem; }
 .kicker { margin: 0 0 .75rem; font-size: .72rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #d8c968; }
 
 /* Opening */
