@@ -1,3 +1,4 @@
+import { PageOpening } from "@/components/site/page-opening";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageSquareHeart } from "lucide-react";
@@ -30,12 +31,12 @@ export default async function FeedbackPage() {
     .slice(0, 40);
 
   return (
-    <main id="main" className="mobile-glass-screen container py-14 md:py-20">
-      <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Feedback</h1>
-      <p className="measure mt-5 text-lg text-lichen">
-        What worked, what didn&apos;t, and what you&apos;d like next. After each trip, its feedback form is shared on
-        WhatsApp; for anything else, write to us here.
-      </p>
+    <main id="main">
+      <PageOpening title={<>Feedback</>} photo={35}>
+        <p>What worked, what didn&apos;t, and what you&apos;d like next. After each trip, its feedback form is shared on
+        WhatsApp; for anything else, write to us here.</p>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
 
       {eligibleTrips.length > 0 ? (
         <section aria-labelledby="open-heading" className="mt-12">
@@ -88,6 +89,7 @@ export default async function FeedbackPage() {
             {attendedTrips.length ? <FeedbackForm /> : <div className="rounded-panel border border-ridge bg-basalt p-6"><p className="text-mist">General feedback opens after you have attended a Sanchari event.</p><p className="mt-2 text-sm text-lichen">Trip feedback is available only after an organiser records your attendance.</p></div>}
           </div>
         </section>
+      </div>
       </div>
     </main>
   );
