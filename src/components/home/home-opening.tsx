@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import type { HeroSlide } from "@/components/site/hero-backdrop";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { RevealNumber } from "@/components/site/reveal-number";
 import s from "./home.module.css";
+
+/** One landing photo for the opening slideshow. */
+export type HeroSlide = { id: string; src: string; srcSet?: string; alt: string; headline: string; branded?: boolean };
 
 /**
  * The home page opening: the landing photos cross-fade behind one headline, the two main actions and
