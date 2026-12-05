@@ -1,3 +1,4 @@
+import { PageOpening } from "@/components/site/page-opening";
 import type { Metadata } from "next";
 import { CommunityBrochure, CommunityNotebook } from "@/components/site/community-notebook";
 import { FaqQuestions } from "@/components/site/faq-questions";
@@ -13,15 +14,14 @@ const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
 export default function FaqPage() {
   return (
-    <main id="main" className="mobile-glass-screen container py-14 md:py-20">
+    <main id="main">
+      <PageOpening title={<>About &amp; FAQ</>} photo={59}>
+        <p>Who we are, how to join our trips, and the guidelines we all travel by.</p>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
       <OpenDetailsOnHash />
 
-      <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">About &amp; FAQ</h1>
-      <p className="measure mt-5 text-lg text-lichen">
-        Who we are, how to join our trips, and the guidelines we all travel by.
-      </p>
-
-      <nav aria-label="About page sections" className="mt-7 flex flex-wrap gap-3 text-sm font-semibold text-signal">
+      <nav aria-label="About page sections" className="flex flex-wrap gap-3 text-sm font-semibold text-signal">
         <a href="#brochure" className="rounded-full border border-ridge px-4 py-2 hover:border-signal/60">Community brochure</a>
       </nav>
 
@@ -127,6 +127,7 @@ export default function FaqPage() {
             on Instagram.
           </p>
         </div>
+      </div>
       </div>
     </main>
   );
