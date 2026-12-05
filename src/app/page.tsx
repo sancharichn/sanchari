@@ -8,7 +8,8 @@ import { HowToJoin } from "@/components/site/how-to-join";
 import { HowWeTravel } from "@/components/site/how-we-travel";
 import { InstagramStrip } from "@/components/site/instagram-strip";
 import { PersonalTrail } from "@/components/site/personal-trail";
-import { UpcomingTripCarousel } from "@/components/trips/upcoming-trip-carousel";
+import { Rail } from "@/components/home/rail";
+import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
 import { getGallery, getLandingPhotos, getLatestPhotos } from "@/lib/drive";
 import { getFeaturedReviews, getGroupNumbers, getRecentFeedback, getUpcomingTrips, reviewToCard } from "@/lib/queries";
 import { getCurrentUserSafe } from "@/lib/session";
@@ -50,33 +51,29 @@ export default async function HomePage() {
         whatsappUrl={whatsappGroupUrl()}
       />
 
-      {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
+      {personalisedUpcoming.length + FEATURED_JOURNEYS.length > 0 ? (
+        <Rail id="coming-up" title="Coming up" href="/trips" linkLabel="All trips">
+          {[
+            ...personalisedUpcoming.map((trip) => <TripPoster key={trip.id} trip={trip} />),
+            ...FEATURED_JOURNEYS.map((journey) => <JourneyPoster key={journey.id} journey={journey} />),
+          ]}
+        </Rail>
+      ) : (
+        <section className={homeStyles.rail} aria-labelledby="coming-up-heading">
+          <header className={homeStyles.railHead}>
+            <h2 id="coming-up-heading">Coming up</h2>
+          </header>
+          <p className={homeStyles.railEmpty}>
+            No trips are open right now. New trips are announced on{" "}
+            <a className="text-mist underline underline-offset-4" href={INSTAGRAM_URL}>
+              Instagram @{INSTAGRAM_HANDLE}
+            </a>{" "}
+            first.
+          </p>
+        </section>
+      )}
 
-      <section aria-labelledby="upcoming-heading" className="container mt-20 md:mt-28">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="upcoming-heading" className="stretch-semiwide text-3xl font-bold">
-            Upcoming trips
-          </h2>
-          <Link href="/trips" className="text-sm font-semibold text-signal underline-offset-4 hover:underline">
-            All trips, including past ones
-          </Link>
-        </div>
-        <div className="mt-8">
-          <UpcomingTripCarousel
-            trips={personalisedUpcoming}
-            teaser={FEATURED_JOURNEYS[0]}
-            emptyText={
-              <>
-                No trips are open right now. New trips are announced on{" "}
-                <a className="text-mist underline underline-offset-4" href={INSTAGRAM_URL}>
-                  Instagram @{INSTAGRAM_HANDLE}
-                </a>{" "}
-                first.
-              </>
-            }
-          />
-        </div>
-      </section>
+      {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
 
       <HowToJoin whatsappUrl={whatsappGroupUrl()} />
       <HowWeTravel />
