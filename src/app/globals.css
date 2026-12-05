@@ -53,9 +53,9 @@
   h2,
   h3 {
     text-wrap: balance;
-    /* A long word (a trip or place name) wraps instead of running off a phone screen. */
+    /* A word too long for the line (a trip or place name) wraps instead of running off a phone
+       screen. No automatic hyphens: they split ordinary words like "na-ture" in big headings. */
     overflow-wrap: break-word;
-    hyphens: auto;
   }
 
   p {
