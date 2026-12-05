@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageOpening } from "@/components/site/page-opening";
 import { GalleryJournal } from "@/components/gallery/gallery-journal";
 import { InstagramStrip } from "@/components/site/instagram-strip";
 import { getGallery } from "@/lib/drive";
@@ -11,14 +12,13 @@ export default async function GalleryPage({ searchParams }: { searchParams: { al
   const albums = await getGallery();
 
   return (
-    <main id="main" className="mobile-glass-screen">
-      <div className="container py-14 md:py-20">
-        <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Gallery</h1>
-        <p className="measure mt-5 text-lg text-lichen">
-          Photos from our trips, straight from the group&apos;s shared folder. Each album is one trip.
-        </p>
-
-        <div className="mt-10">
+    <main id="main">
+      <PageOpening title="Gallery" photo={33}>
+        <p>Photos from our trips, straight from the group&apos;s shared folder. Each album is one trip.</p>
+      </PageOpening>
+      <div className="mobile-glass-screen">
+      <div className="container py-10 md:py-14">
+        <div>
           {albums.length === 0 ? (
             <div className="rounded-panel border border-ridge bg-basalt p-6">
               <p className="text-mist">Photos from our trips will appear here.</p>
@@ -37,6 +37,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: { al
       </div>
 
       <InstagramStrip />
+      </div>
     </main>
   );
 }
