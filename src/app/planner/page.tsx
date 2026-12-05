@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageOpening } from "@/components/site/page-opening";
 import { ProposeDialog } from "@/components/planner/propose-dialog";
 import { YearBoard } from "@/components/planner/year-board";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,16 +28,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
     .slice(0, 4);
 
   return (
-    <main id="main" className="container py-14 md:py-20">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Trip planner {year}</h1>
-          <p className="measure mt-5 text-lg text-lichen">
-            Propose where and when we could travel, with dates if you have them. Organisers shortlist the favourites and
-            plan them with everyone.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+    <main id="main">
+      <PageOpening title={`Trip planner ${year}`} photo={45}>
+        <p>
+          Propose where and when we could travel, with dates if you have them. Organisers shortlist the favourites and
+          plan them with everyone.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           {user ? (
             <ProposeDialog year={year} places={board.places} clashCandidates={clashCandidates} trigger={<Button size="lg">Propose a trip</Button>} />
           ) : (
@@ -48,7 +46,8 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
             </Link>
           )}
         </div>
-      </div>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
 
       <nav aria-label="Planner year" className="mt-8 flex gap-2">
         {[defaultYear, defaultYear + 1].map((y) => (
@@ -104,6 +103,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: { ye
           signedIn={Boolean(user)}
           clashCandidates={clashCandidates}
         />
+      </div>
       </div>
     </main>
   );
