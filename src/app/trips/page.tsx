@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DepartureBoard } from "@/components/trips/departure-board";
+import { PageOpening } from "@/components/site/page-opening";
 import { JourneyTeaserCard } from "@/components/trips/journey-teaser-card";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
 import { TripCards } from "@/components/trips/trip-cards";
@@ -30,18 +31,15 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
     requested && VIEWS.includes(requested) ? requested : upcomingCount || !groups.ongoing.length ? "upcoming" : "ongoing";
 
   return (
-    <main id="main" className="mobile-glass-screen container py-14 md:py-20">
-      <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Trips</h1>
-      <p className="measure mt-5 text-lg text-lichen">
-        Meetups and trips on the calendar, and everywhere the group has been. New to Sanchari? Everyone starts with a
-        meetup:{" "}
-        <Link href="/faq#joining" className="text-mist underline underline-offset-4 hover:text-signal">
-          see how joining works
-        </Link>
-        . Registering needs a free sign-in with Google.
-      </p>
-
-      <nav aria-label="Filter by type" className="mt-8">
+    <main id="main">
+      <PageOpening title="Trips" photo={19}>
+        <p>
+          Meetups and trips on the calendar, and everywhere the group has been. New to Sanchari? Everyone starts with a
+          meetup: <Link href="/faq#joining">see how joining works</Link>. Registering needs a free sign-in with Google.
+        </p>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
+      <nav aria-label="Filter by type">
         <ul className="flex flex-wrap gap-2">
           {[null, ...TRIP_KINDS].map((k) => {
             const active = k === kind;
@@ -121,6 +119,7 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
           <DepartureBoard trips={groups.past} emptyText="Completed trips will be listed here." />
         </TabsContent>
       </Tabs>
+      </div>
     </main>
   );
 }
