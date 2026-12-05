@@ -1,3 +1,4 @@
+import { PageOpening } from "@/components/site/page-opening";
 import { MemberDataControls } from "@/components/admin/governance-controls";
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
@@ -39,17 +40,15 @@ export default async function ProfilePage() {
   const completedTrips = trips.filter((item) => item.trip.status === "COMPLETED").length;
 
   return (
-    <main id="main" className="mobile-glass-screen container py-14 md:py-20">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <Avatar name={profile?.name ?? user.name} image={profile?.image ?? user.image} size={56} />
-          <div className="min-w-0">
-            <h1 className="stretch-semiwide truncate text-3xl font-bold">{profile?.name ?? "Your profile"}</h1>
-            <p className="truncate text-lichen">{profile?.email ?? user.email}</p>
-          </div>
+    <main id="main">
+      <PageOpening kicker="Your trips and details" title={profile?.name ?? "Your profile"} photo={9}>
+        <div className="flex flex-wrap items-center gap-4">
+          <Avatar name={profile?.name ?? user.name} image={profile?.image ?? user.image} size={48} />
+          <p className="min-w-0 truncate">{profile?.email ?? user.email}</p>
+          <SignOutButton size="sm" />
         </div>
-        <SignOutButton size="sm" />
-      </div>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
 
       <section aria-labelledby="profile-ready-heading" className="mt-8 rounded-panel border border-ridge bg-basalt/70 p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -170,6 +169,7 @@ export default async function ProfilePage() {
       </section>
       <MemberDataControls optIn={notificationPreferences?.whatsappOptIn ?? false} number={notificationPreferences?.whatsappNumber ?? null} />
       {requests.map(r => <div className="mt-4 rounded-panel border border-ridge p-4" key={r.id}><p>Deletion request · {r.status} · {r.createdAt.toLocaleDateString("en-IN")}</p><p className="text-lichen">{r.note ?? "Awaiting organiser review."}</p></div>)}
+      </div>
     </main>
   );
 }
