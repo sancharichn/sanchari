@@ -37,7 +37,7 @@
 .railArrows button:disabled { opacity: .35; }
 .railTrack { display: flex; gap: .875rem; margin: 0; padding: 1rem 1.25rem .25rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; scrollbar-width: none; overscroll-behavior-x: contain; }
 .railTrack::-webkit-scrollbar { display: none; }
-.railTrack > li { flex: 0 0 auto; scroll-snap-align: start; }
+.railTrack > li { position: relative; flex: 0 0 auto; scroll-snap-align: start; } /* keeps hidden screen-reader text inside the row */
 @media (min-width: 768px) {
   .rail { margin-top: 3.5rem; }
   .railHead h2 { font-size: 1.75rem; }
@@ -69,3 +69,9 @@
 .albumText { position: absolute; z-index: 2; left: .75rem; right: .75rem; bottom: .65rem; display: flex; flex-direction: column; }
 .albumText b { font-size: .95rem; font-weight: 800; line-height: 1.15; color: #fff; }
 .albumText small { font-size: .72rem; color: rgb(242 242 236 / 75%); }
+
+/* Quote cards */
+.quote { display: flex; flex-direction: column; width: min(82vw, 24rem); height: 100%; margin: 0; padding: 1.25rem; border-radius: 1.1rem; background: linear-gradient(160deg, #142124, #0d1517); border: 1px solid rgb(255 255 255 / 7%); }
+.quote blockquote { flex: 1; margin: .85rem 0 0; font-size: 1.02rem; line-height: 1.5; font-weight: 600; color: #f2f2ec; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.quote figcaption { margin-top: 1rem; font-size: .8rem; color: rgb(242 242 236 / 68%); }
+.quote figcaption b { color: #d8c968; }

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { HomeOpening } from "@/components/home/home-opening";
 import homeStyles from "@/components/home/home.module.css";
 import { AlbumTile } from "@/components/home/album-tile";
+import { QuoteCard } from "@/components/home/quote-card";
 import { Rail } from "@/components/home/rail";
 import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
@@ -21,5 +22,10 @@ export default function HomePreview() {
     <PersonalTrail name="Mathew Jose" preferences={{ preferredTripKinds: ["STAY_BACK", "TREK"], travelPace: "BALANCED", homeArea: "Velachery", personalizationUpdatedAt: new Date() }} recommendation={trip} />
     <HowToJoin whatsappUrl="https://chat.whatsapp.com/preview" /><HowWeTravel />
     <Rail id="trail" title="From the trail" href="/gallery" linkLabel="Gallery">{([[33, "Skandhagiri"], [9, "Banasura"], [8, "Wayanad"], [45, "Mahabalipuram"], [59, "Ooty Parsons Valley"]] as const).map(([n, name]) => { const src = `/calendar/photos/${String(n).padStart(2, "0")}.jpg`; return <AlbumTile key={name} album={{ id: name, name, images: Array.from({ length: 12 }, (_, i) => ({ ...photo, id: `${name}${i}`, src: { 480: src, 960: src, 1600: src } })) }} />; })}</Rail>
+    <Rail id="members-say" title="What members say" href="/feedback" linkLabel="All feedback">{[
+      { id: "q1", rating: 5, comment: "When it comes to Sanchari, it's always about how we make each other feel. The bond is like we have known each other for ages, even though this is the first time meeting someone.", createdAt: new Date(), user: { name: null }, writer: "A traveller", trip: { id: "t1", title: "Ponnona Sancharam 2K26" } },
+      { id: "q2", rating: 5, comment: "Loved all - fun games, camp fire, barbecue...trekking!!", createdAt: new Date(), user: { name: "Prasad K" }, trip: { id: "t2", title: "Camping in the Jawadhu Hills" } },
+      { id: "q3", rating: 5, comment: "The ambiance was excellent, the games were organized very well.", createdAt: new Date(), user: { name: "Harsh" }, trip: { id: "t1", title: "Ponnona Sancharam 2K26" } },
+    ].map((item) => <QuoteCard key={item.id} item={item} />)}</Rail>
   </main>;
 }

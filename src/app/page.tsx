@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FromTheGroup } from "@/components/site/from-the-group";
 import { HomeOpening } from "@/components/home/home-opening";
 import homeStyles from "@/components/home/home.module.css";
 import { HomeQuestions } from "@/components/site/home-questions";
@@ -8,6 +7,7 @@ import { HowWeTravel } from "@/components/site/how-we-travel";
 import { InstagramStrip } from "@/components/site/instagram-strip";
 import { PersonalTrail } from "@/components/site/personal-trail";
 import { AlbumTile } from "@/components/home/album-tile";
+import { QuoteCard } from "@/components/home/quote-card";
 import { Rail } from "@/components/home/rail";
 import { JourneyPoster, TripPoster } from "@/components/home/trip-poster";
 import { getGallery, getLandingPhotos } from "@/lib/drive";
@@ -23,15 +23,15 @@ export default async function HomePage() {
   const user = await getCurrentUserSafe();
   const [upcoming, reviews, notes, landingPhotos, albums, preferences, numbers] = await Promise.all([
     getUpcomingTrips(6),
-    getFeaturedReviews(3),
-    getRecentFeedback(3, 4),
+    getFeaturedReviews(6),
+    getRecentFeedback(6, 4),
     getLandingPhotos(6),
     getGallery(),
     user ? prisma.user.findUnique({ where: { id: user.id }, select: { preferredTripKinds: true, travelPace: true, homeArea: true, personalizationUpdatedAt: true } }) : null,
     getGroupNumbers(),
   ]);
   // Picked quotes from trip feedback first, topped up with well-rated notes.
-  const feedback = [...reviews.map((r) => reviewToCard(r)), ...notes].slice(0, 3);
+  const feedback = [...reviews.map((r) => reviewToCard(r)), ...notes].slice(0, 6);
   const preferredKinds = preferences?.preferredTripKinds ?? [];
   const personalisedUpcoming = preferredKinds.length ? [...upcoming].sort((a, b) => Number(preferredKinds.includes(b.kind)) - Number(preferredKinds.includes(a.kind)) || a.startDate.getTime() - b.startDate.getTime()) : upcoming;
   const recommendation = personalisedUpcoming.find((trip) => preferredKinds.includes(trip.kind)) ?? personalisedUpcoming[0] ?? null;
@@ -89,7 +89,13 @@ export default async function HomePage() {
 
       {user ? <section className="container mt-24" aria-labelledby="shop-heading"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-signal">Sanchari goods</p><h2 id="shop-heading" className="mt-2 text-3xl font-bold">Small things for the trail</h2><p className="mt-2 text-sm text-lichen">Key chains, car stickers, caps, seed pens and fridge magnets. Pickup only.</p></div><Link href="/shop" className="text-sm font-semibold text-signal underline">Browse the pickup shop</Link></div></section> : null}
 
-      <FromTheGroup items={feedback} />
+      {feedback.length ? (
+        <Rail id="members-say" title="What members say" href="/feedback" linkLabel="All feedback">
+          {feedback.map((item) => (
+            <QuoteCard key={item.id} item={item} />
+          ))}
+        </Rail>
+      ) : null}
 
       <HomeQuestions />
 
