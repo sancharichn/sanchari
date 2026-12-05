@@ -9,6 +9,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 import { getPublicTripGroups } from "@/lib/queries";
 import { KIND_PLURAL, parseKind, TRIP_KINDS } from "@/lib/trips";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Trips" };
@@ -87,6 +88,13 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
           ) : null}
           {journeys.length && !groups.upcoming.length ? null : <TripCards
             trips={groups.upcoming}
+            emptyActions={
+              groups.past.length ? (
+                <Link href="/trips?view=past" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  See past trips
+                </Link>
+              ) : null
+            }
             emptyText={
               <>
                 No trips are open right now. New trips are announced on{" "}
@@ -99,7 +107,15 @@ export default async function TripsPage({ searchParams }: { searchParams: { view
           />}
         </TabsContent>
         <TabsContent value="ongoing">
-          <TripCards trips={groups.ongoing} emptyText="Nobody is out on a trip right now." />
+          <TripCards
+            trips={groups.ongoing}
+            emptyText="Nobody is out on a trip right now."
+            emptyActions={
+              <Link href="/trips?view=upcoming" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                See upcoming trips
+              </Link>
+            }
+          />
         </TabsContent>
         <TabsContent value="past">
           <DepartureBoard trips={groups.past} emptyText="Completed trips will be listed here." />

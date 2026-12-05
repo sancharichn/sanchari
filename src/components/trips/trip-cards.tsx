@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Compass } from "lucide-react";
 import { ContourField } from "@/components/site/contour-field";
 import { dateBlock } from "@/lib/format";
 import type { TripListItem } from "@/lib/queries";
@@ -8,18 +8,26 @@ import { tripPath } from "@/lib/trip-url";
 import { SeatsMeter, StatusBadge } from "./trip-status";
 
 /** Trips as photo cards: the cover photo sells the place, the date leads the text. */
-export function TripCards({ trips, emptyText }: { trips: TripListItem[]; emptyText: React.ReactNode }) {
+export function TripCards({
+  trips,
+  emptyText,
+  emptyActions,
+}: {
+  trips: TripListItem[];
+  emptyText: React.ReactNode;
+  /** Where to go next when there's nothing to show, such as past trips. */
+  emptyActions?: React.ReactNode;
+}) {
   if (trips.length === 0) {
     return (
-      <div className="trip-empty grid items-center gap-6 rounded-panel border border-white/15 bg-basalt p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-8 md:p-8">
-        {/* eslint-disable-next-line @next/next/no-img-element -- existing local campsite photograph */}
-        <img
-          src="/covers/jawadhu-hills-camp.jpg"
-          alt=""
-          loading="lazy"
-          className="aspect-[4/3] w-full rounded-xl object-cover"
-        />
-        <div className="text-sm leading-relaxed text-lichen">{emptyText}</div>
+      <div className="trip-empty flex flex-col gap-4 rounded-panel border border-dashed border-white/15 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+        <div className="flex items-start gap-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-signal/40 text-signal">
+            <Compass className="size-5" aria-hidden="true" />
+          </span>
+          <div className="text-sm leading-relaxed text-lichen">{emptyText}</div>
+        </div>
+        {emptyActions ? <div className="flex shrink-0 flex-wrap gap-2">{emptyActions}</div> : null}
       </div>
     );
   }
