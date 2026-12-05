@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { PhotoStrip } from "@/components/gallery/photo-strip";
 import { FromTheGroup } from "@/components/site/from-the-group";
-import { Hero } from "@/components/site/hero";
+import { HomeOpening } from "@/components/home/home-opening";
+import homeStyles from "@/components/home/home.module.css";
 import { HomeQuestions } from "@/components/site/home-questions";
 import { HowToJoin } from "@/components/site/how-to-join";
 import { HowWeTravel } from "@/components/site/how-we-travel";
@@ -38,8 +39,16 @@ export default async function HomePage() {
   const heroSlides = landingPhotos.map((photo, index) => ({ id: photo.id, src: photo.src[1600], srcSet: `${photo.src[960]} 960w, ${photo.src[1600]} 1600w`, alt: photo.alt, headline: heroMessages[index % heroMessages.length], branded: index === 0 }));
 
   return (
-    <main id="main" className="home-page">
-      <Hero next={upcoming[0] ?? null} journey={FEATURED_JOURNEYS[0] ?? null} signedIn={Boolean(user)} memberName={user?.name} slides={heroSlides} members={numbers.members} tripsTogether={numbers.tripsTogether} photoCount={albums.reduce((total, album) => total + album.images.length, 0)} />
+    <main id="main" className={homeStyles.home}>
+      <HomeOpening
+        slides={heroSlides}
+        signedIn={Boolean(user)}
+        memberName={user?.name}
+        members={numbers.members}
+        tripsTogether={numbers.tripsTogether}
+        photoCount={albums.reduce((total, album) => total + album.images.length, 0)}
+        whatsappUrl={whatsappGroupUrl()}
+      />
 
       {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
 

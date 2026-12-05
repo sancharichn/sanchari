@@ -1,0 +1,25 @@
+/* The home page, "Rails": a short photo opening, then rows you swipe sideways. Dark and photo-led. */
+.home { background: #070c0d; color: #f2f2ec; padding-bottom: 3rem; }
+.kicker { margin: 0 0 .75rem; font-size: .72rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #d8c968; }
+
+/* Opening */
+.opening { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 30rem; height: 74svh; max-height: 52rem; overflow: hidden; }
+.openingPhotos { position: absolute; inset: 0; z-index: -2; background: #0b1416; }
+.openingPhotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 1.2s ease, transform 7s cubic-bezier(.16, 1, .3, 1); }
+.openingPhotos img.openingPhotoActive { opacity: 1; transform: scale(1); }
+.opening::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 38%), transparent 22%, transparent 42%, rgb(7 12 13 / 70%) 72%, #070c0d); }
+.openingCopy { width: 100%; padding: 0 1.25rem 1.5rem; text-align: center; }
+.openingCopy h1 { margin: 0; font-size: clamp(2.75rem, 8vw, 6.25rem); font-weight: 800; font-stretch: 110%; line-height: .95; letter-spacing: -.035em; text-shadow: 0 4px 28px rgb(0 0 0 / 45%); }
+.lede { margin: .85rem auto 0; max-width: 34ch; font-size: 1.05rem; line-height: 1.5; color: rgb(242 242 236 / 86%); text-shadow: 0 2px 14px rgb(0 0 0 / 55%); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; margin-top: 1.4rem; }
+.stats { display: flex; justify-content: center; gap: 1.75rem; margin: 1.4rem 0 0; }
+.stats > div { display: flex; flex-direction: column-reverse; align-items: center; }
+.stats dd { margin: 0; font-size: 1.5rem; font-weight: 800; color: #d8c968; line-height: 1.1; }
+.stats dt { font-size: .75rem; color: rgb(242 242 236 / 72%); }
+.openingPause { position: absolute; right: 1rem; top: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 25%); background: rgb(0 0 0 / 35%); color: #f2f2ec; backdrop-filter: blur(8px); }
+.openingPause:hover { background: #d8c968; color: #0a0a0a; }
+@media (max-width: 767px) { .opening { height: 68svh; } }
+@media (prefers-reduced-motion: reduce) { .openingPhotos img { transition: none; transform: none; } }
+
+/* The signed-in "Your Sanchari" panel used to tuck up under the old opening; here it sits below. */
+.home :global(.personal-trail) { margin-top: 2.5rem !important; }
