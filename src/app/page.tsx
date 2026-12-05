@@ -9,7 +9,7 @@ import { InstagramStrip } from "@/components/site/instagram-strip";
 import { PersonalTrail } from "@/components/site/personal-trail";
 import { UpcomingTripCarousel } from "@/components/trips/upcoming-trip-carousel";
 import { getGallery, getLandingPhotos, getLatestPhotos } from "@/lib/drive";
-import { getFeaturedReviews, getRecentFeedback, getUpcomingTrips, reviewToCard } from "@/lib/queries";
+import { getFeaturedReviews, getGroupNumbers, getRecentFeedback, getUpcomingTrips, reviewToCard } from "@/lib/queries";
 import { getCurrentUserSafe } from "@/lib/session";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await getCurrentUserSafe();
-  const [upcoming, reviews, notes, photos, landingPhotos, albums, preferences] = await Promise.all([
+  const [upcoming, reviews, notes, photos, landingPhotos, albums, preferences, numbers] = await Promise.all([
     getUpcomingTrips(6),
     getFeaturedReviews(3),
     getRecentFeedback(3, 4),
@@ -27,6 +27,7 @@ export default async function HomePage() {
     getLandingPhotos(6),
     getGallery(),
     user ? prisma.user.findUnique({ where: { id: user.id }, select: { preferredTripKinds: true, travelPace: true, homeArea: true, personalizationUpdatedAt: true } }) : null,
+    getGroupNumbers(),
   ]);
   // Picked quotes from trip feedback first, topped up with well-rated notes.
   const feedback = [...reviews.map((r) => reviewToCard(r)), ...notes].slice(0, 3);
@@ -38,7 +39,7 @@ export default async function HomePage() {
 
   return (
     <main id="main" className="home-page">
-      <Hero next={upcoming[0] ?? null} journey={FEATURED_JOURNEYS[0] ?? null} signedIn={Boolean(user)} memberName={user?.name} slides={heroSlides} tripsCount={upcoming.length + FEATURED_JOURNEYS.length} photoCount={albums.reduce((total, album) => total + album.images.length, 0)} />
+      <Hero next={upcoming[0] ?? null} journey={FEATURED_JOURNEYS[0] ?? null} signedIn={Boolean(user)} memberName={user?.name} slides={heroSlides} members={numbers.members} tripsTogether={numbers.tripsTogether} photoCount={albums.reduce((total, album) => total + album.images.length, 0)} />
 
       {user && preferences ? <PersonalTrail name={user.name} preferences={preferences} recommendation={recommendation} /> : null}
 

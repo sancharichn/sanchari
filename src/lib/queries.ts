@@ -70,6 +70,17 @@ function toListItem(trip: Prisma.TripGetPayload<{ select: typeof listSelect }>):
   };
 }
 
+/** The group in numbers for the home page: members with an account and trips already done together. */
+export async function getGroupNumbers(): Promise<{ members: number; tripsTogether: number }> {
+  const [members, tripsTogether] = await Promise.all([
+    prisma.user.count({ where: { deletedAt: null } }),
+    prisma.trip.count({
+      where: { status: { in: PUBLIC_STATUSES }, OR: [{ status: "COMPLETED" }, { endDate: { lt: new Date() } }] },
+    }),
+  ]);
+  return { members, tripsTogether };
+}
+
 /** Trips taking (or done taking) registrations that haven't started yet, soonest first. */
 export async function getUpcomingTrips(limit?: number): Promise<TripListItem[]> {
   const trips = await prisma.trip.findMany({

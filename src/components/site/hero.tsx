@@ -16,7 +16,8 @@ export function Hero({
   signedIn,
   slides,
   memberName,
-  tripsCount,
+  members,
+  tripsTogether,
   photoCount,
 }: {
   next: TripListItem | null;
@@ -25,7 +26,8 @@ export function Hero({
   signedIn: boolean;
   slides: HeroSlide[];
   memberName?: string | null;
-  tripsCount: number;
+  members: number;
+  tripsTogether: number;
   photoCount: number;
 }) {
   return (
@@ -58,8 +60,9 @@ export function Hero({
             {signedIn ? <Link href="/profile" className={buttonVariants({ variant: "outline", size: "lg" })}>Trip Passport</Link> : null}
           </div>
           <dl className="hero-signals mt-5 flex flex-wrap gap-5 text-sm text-mist/80">
-            <div><dt>Upcoming trips</dt><dd><RevealNumber value={tripsCount} /></dd></div>
-            <div><dt>Shared trail photos</dt><dd><RevealNumber value={photoCount} /></dd></div>
+            {members > 0 ? <div><dt>Members</dt><dd><RevealNumber value={members} /></dd></div> : null}
+            {tripsTogether > 0 ? <div><dt>Trips together</dt><dd><RevealNumber value={tripsTogether} /></dd></div> : null}
+            {photoCount > 0 ? <div><dt>Trail photos</dt><dd><RevealNumber value={photoCount} /></dd></div> : null}
           </dl>
         </div>
 
