@@ -60,7 +60,7 @@ export function TripPassport({ trip, registration }: { trip: PassportTrip; regis
             <ChevronRight className="size-4 rotate-180" aria-hidden="true" /> Trip details
           </Link>
           <p className="passport-kicker mt-10">Your trip passport</p>
-          <h1 className="stretch-wide mt-3 max-w-3xl text-4xl font-extrabold leading-[.96] md:text-6xl">{trip.title}</h1>
+          <h1 className="stretch-wide mt-3 max-w-3xl text-[2rem] font-extrabold sm:text-4xl leading-[.96] md:text-6xl">{trip.title}</h1>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm text-mist/85">
             <span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-signal" />{formatDateRange(trip.startDate, trip.endDate)}</span>
             <span className="inline-flex items-center gap-2"><MapPin className="size-4 text-signal" />{trip.location}</span>

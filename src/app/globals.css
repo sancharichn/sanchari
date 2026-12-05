@@ -53,6 +53,9 @@
   h2,
   h3 {
     text-wrap: balance;
+    /* A long word (a trip or place name) wraps instead of running off a phone screen. */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   p {

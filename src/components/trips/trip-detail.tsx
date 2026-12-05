@@ -73,7 +73,7 @@ export function TripDetail({ trip, viewer, planningInterest = null, now = new Da
           <div className="mt-6">
             {trip.interestOpen && trip.status === "DRAFT" ? <span className="rounded-full border border-signal/70 px-3 py-1 text-xs font-bold uppercase tracking-[.14em] text-signal">Interest open · planning stage</span> : <StatusBadge status={trip.status} />}
           </div>
-          <h1 className="stretch-wide mt-4 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.01em] md:text-5xl">
+          <h1 className="stretch-wide mt-4 max-w-4xl text-[2rem] font-extrabold sm:text-4xl leading-[0.95] tracking-[-0.01em] md:text-5xl">
             {trip.title}
           </h1>
 
