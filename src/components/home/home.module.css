@@ -75,3 +75,21 @@
 .quote blockquote { flex: 1; margin: .85rem 0 0; font-size: 1.02rem; line-height: 1.5; font-weight: 600; color: #f2f2ec; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
 .quote figcaption { margin-top: 1rem; font-size: .8rem; color: rgb(242 242 236 / 68%); }
 .quote figcaption b { color: #d8c968; }
+
+/* New here */
+.newHere { margin: 3.5rem 1.25rem 0; padding: 1.75rem 1.4rem; border-radius: 1.4rem; background: linear-gradient(135deg, #1a2a22, #0e1618 70%); border: 1px solid rgb(255 255 255 / 7%); scroll-margin-top: 5rem; }
+.newHere h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.newHereLede { margin: .75rem 0 0; max-width: 52ch; color: rgb(242 242 236 / 78%); line-height: 1.55; }
+.steps { display: grid; gap: 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; align-items: start; }
+.steps li > span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #d8c968; color: #0a0a0a; font-size: .85rem; font-weight: 800; }
+.steps h3 { margin: .2rem 0 0; font-size: 1rem; font-weight: 800; }
+.steps p { margin: .2rem 0 0; font-size: .85rem; line-height: 1.45; color: rgb(242 242 236 / 70%); }
+.values { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.values li { padding: .4rem .8rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 14%); font-size: .8rem; color: rgb(242 242 236 / 85%); }
+.newHereActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.5rem; }
+@media (min-width: 768px) {
+  .newHere { padding: 2.5rem; max-width: 84rem; margin-inline: auto; margin-top: 4.5rem; }
+  .steps { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+}
+@media (min-width: 768px) and (max-width: 1400px) { .newHere { margin-inline: 1.25rem; } }
