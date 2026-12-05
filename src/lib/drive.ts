@@ -3,11 +3,12 @@ import { unstable_cache } from "next/cache";
 import { DRIVE_READONLY_SCOPE, getGoogleAccessToken, signFileId } from "@/lib/google";
 import { SITE_COVERS, SITE_COVER_PREFIX, siteCover } from "@/lib/site-covers";
 import { meetsLandingImageQuality } from "@/lib/drive-quality";
+import { albumTitle } from "@/lib/album-title";
 
 /*
  * The gallery is a Google Drive folder shared (Viewer) with the service
  * account. Photos directly in it are the "Latest" set; each subfolder is an
- * album named after the folder.
+ * album named after the folder (tidied by albumTitle).
  */
 
 const DRIVE = "https://www.googleapis.com/drive/v3/files";
@@ -136,8 +137,9 @@ async function loadGallery(folderId: string): Promise<GalleryAlbum[]> {
   const nested = await Promise.all(
     folders.map(async (folder) => {
       const files = await listChildren(folder.id, token, 300);
-      const images = files.filter((f) => f.mimeType !== FOLDER_MIME).map((f, i) => toImage(f, folder.name, i));
-      return { id: folder.id, name: folder.name, images };
+      const name = albumTitle(folder.name);
+      const images = files.filter((f) => f.mimeType !== FOLDER_MIME).map((f, i) => toImage(f, name, i));
+      return { id: folder.id, name, images };
     }),
   );
   albums.push(...nested.filter((a) => a.images.length > 0));
@@ -149,7 +151,7 @@ export async function getGallery(): Promise<GalleryAlbum[]> {
   const folderId = galleryFolderId();
   if (!folderId || folderId === (process.env.GOOGLE_DRIVE_SHOP_FOLDER_ID?.trim() || DEFAULT_SHOP_FOLDER_ID) || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return [];
   try {
-    return await unstable_cache(() => loadGallery(folderId), ["gallery-v2", folderId, process.env.GOOGLE_DRIVE_SHOP_FOLDER_ID || DEFAULT_SHOP_FOLDER_ID], { revalidate: 600 })();
+    return await unstable_cache(() => loadGallery(folderId), ["gallery-v3", folderId, process.env.GOOGLE_DRIVE_SHOP_FOLDER_ID || DEFAULT_SHOP_FOLDER_ID], { revalidate: 600 })();
   } catch (error) {
     console.error("[gallery] Could not load the gallery", error);
     return [];
@@ -209,8 +211,10 @@ async function loadCalendarAlbums(folderId: string): Promise<GalleryAlbum[]> {
     { id: folderId, name: "Calendar photos", images: loose.map((file, i) => toImage(file, "the calendar photos", i)) },
     ...folders.map((folder, f) => ({
       id: folder.id,
-      name: folder.name,
-      images: nested[f].filter((file) => file.mimeType !== FOLDER_MIME).map((file, i) => toImage(file, folder.name, i)),
+      name: albumTitle(folder.name),
+      images: nested[f]
+        .filter((file) => file.mimeType !== FOLDER_MIME)
+        .map((file, i) => toImage(file, albumTitle(folder.name), i)),
     })),
   ];
   return albums.filter((album) => album.images.length > 0);
@@ -221,7 +225,7 @@ export async function getCalendarAlbums(): Promise<GalleryAlbum[]> {
   const folderId = process.env.GOOGLE_DRIVE_CALENDAR_FOLDER_ID?.trim() || DEFAULT_CALENDAR_FOLDER_ID;
   if (!DRIVE_ID.test(folderId) || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return [];
   try {
-    return await unstable_cache(() => loadCalendarAlbums(folderId), ["calendar-photos-v1", folderId], { revalidate: 600 })();
+    return await unstable_cache(() => loadCalendarAlbums(folderId), ["calendar-photos-v2", folderId], { revalidate: 600 })();
   } catch (error) {
     console.error("[calendar] Could not load calendar photos", error);
     return [];
