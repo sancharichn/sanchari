@@ -93,3 +93,10 @@
   .steps { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
 }
 @media (min-width: 768px) and (max-width: 1400px) { .newHere { margin-inline: 1.25rem; } }
+
+/* Members' shop strip */
+.shopStrip { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 3rem 1.25rem 0; padding: 1.25rem 0; border-top: 1px solid rgb(255 255 255 / 10%); border-bottom: 1px solid rgb(255 255 255 / 10%); }
+.shopStrip h2 { margin: 0; font-size: 1.4rem; font-weight: 800; }
+.shopStrip p:not(.kicker) { margin: .35rem 0 0; font-size: .875rem; color: rgb(242 242 236 / 72%); }
+@media (min-width: 768px) { .shopStrip { max-width: 84rem; margin-inline: auto; } }
+@media (min-width: 768px) and (max-width: 1400px) { .shopStrip { margin-inline: 1.25rem; } }
