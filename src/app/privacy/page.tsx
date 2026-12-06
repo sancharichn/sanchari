@@ -1,3 +1,4 @@
+import { PageOpening } from "@/components/site/page-opening";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -35,10 +36,12 @@ export default function PrivacyPage() {
   );
 
   return (
-    <main id="main" className="mobile-glass-screen container py-14 md:py-20">
-      <h1 className="stretch-wide text-4xl font-extrabold leading-none md:text-5xl">Privacy</h1>
-      <p className="measure mt-5 text-lg text-lichen">What this website keeps about you, why, and who can see it.</p>
-      <p className="mt-2 text-sm text-lichen">Last updated {UPDATED}</p>
+    <main id="main">
+      <PageOpening title={<>Privacy</>} photo={54}>
+        <p>What this website keeps about you, why, and who can see it.</p>
+        <p className="mt-2 text-sm">Last updated {UPDATED}</p>
+      </PageOpening>
+      <div className="mobile-glass-screen container py-10 md:py-14">
 
       <div className="measure mt-10 rounded-panel border border-ridge bg-basalt p-6">
         <h2 className="font-bold text-mist">The short version</h2>
@@ -237,6 +240,7 @@ export default function PrivacyPage() {
         <Section id="changes" title="Changes and questions">
           <p>When this page changes, the date at the top changes with it. Questions go to {mail}.</p>
         </Section>
+      </div>
       </div>
     </main>
   );
