@@ -18,6 +18,7 @@ import {
 import { KERALA_HOLIDAYS_2027, keralaRows, malayalamDay, malayalamSpan } from "@/lib/malayalam-2027";
 import { markFor, specialDayWhen, type SpecialDay } from "@/lib/special-days";
 import "@fontsource-variable/noto-sans-malayalam";
+import "@fontsource/caveat/600.css";
 import s from "./month-card.module.css";
 
 const runs = longWeekends();
@@ -94,112 +95,134 @@ export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function Mon
     );
   }
 
+  const code = MONTH_NAMES[month].slice(0, 3).toUpperCase();
+  const tripDay = Array.from({ length: days }, (_, i) => i + 1).find((d) => iso({ y, m: month, d }) in TRIP_DAYS_2027);
+
   return (
     <div
       ref={ref}
-      className={cx(s.phone, layout === "desk" && s.desk, layout === "wall" && s.wall)}
+      className={cx(s.page, layout === "desk" && s.desk, layout === "wall" && s.wall, layout === "phone" && s.phone)}
       role="img"
       aria-label={`${MONTH_NAMES[month]} ${y} calendar`}
     >
-      <div className={s.photo}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.photoImg} src={photo} alt="" crossOrigin="anonymous" />
-        {showLogo ? (
-          <span className={s.brand}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/calendar/logo-cream.svg" alt="Sanchari Chennai" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={s.photo} src={photo} alt="" crossOrigin="anonymous" />
+      <span className={s.scrim} />
+      {showLogo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className={s.logo} src="/calendar/logo-cream.svg" alt="Sanchari Chennai" />
+      ) : null}
+
+      {/* A passport stamp: the trip date in trip months, otherwise the month itself. */}
+      <span className={s.stamp} aria-hidden="true">
+        <span className={s.stampRing}>{tripDay ? "Sanchari · day trip" : "Sanchari Chennai"}</span>
+        <b>
+          {tripDay ? `${tripDay} ` : ""}
+          {code}
+        </b>
+        <span className={s.stampRing}>{tripDay ? String(y) : `${y} · travel with nature`}</span>
+      </span>
+
+      <div className={s.glass}>
+        {/* The month as a boarding pass: Chennai → the month, gate = month number. */}
+        <div className={s.pass}>
+          <span className={s.route}>
+            <b>MAA</b>
+            <small>Chennai</small>
           </span>
-        ) : null}
-      </div>
-      <div className={s.body}>
-      <div className={s.head}>
-        <span className={s.num}>{String(month + 1).padStart(2, "0")}</span>
-        <span className={s.title}>
-          <span className={s.month}>{MONTH_NAMES[month]}</span>
-          <span className={s.year}>{y}</span>
-          <span className={cx(s.mlSpan, s.ml)}>{malayalamSpan(month)}</span>
-        </span>
-      </div>
-      <div className={s.grid}>
-        {WEEKDAYS.map((w, i) => (
-          <div key={w} className={cx(s.dow, i === 0 && s.dowSun)}>
-            {w.slice(0, 2)}
-          </div>
-        ))}
-        {cells}
-      </div>
-      <div className={s.list}>
-        {rows.length === 0 ? (
-          <p className={s.quiet}>No public holidays this month. Weekends are for the hills.</p>
-        ) : null}
-        {rows.map((r) =>
-          r.kind === "holiday" ? (
-            <div key={`h${r.day}`} className={s.item}>
-              <span className={s.when}>{r.when}</span>
-              <span>
-                {r.trip ? <b className={cx(s.tag, s.tagTrip)}>Sanchari trip</b> : null}
-                {r.names.join(" · ")}
-                {r.longWeekend ? (
-                  <b className={cx(s.tag, s.tagWeekend)}>
-                    {r.longWeekend.days}-day weekend · {r.longWeekend.label}
-                  </b>
-                ) : null}
-              </span>
+          <span className={s.plane} aria-hidden="true">
+            ✈
+          </span>
+          <span className={s.route}>
+            <b>{code}</b>
+            <small>
+              {MONTH_NAMES[month]} {y}
+            </small>
+          </span>
+          <span className={s.gate}>
+            <small>Gate</small>
+            <b>{String(month + 1).padStart(2, "0")}</b>
+          </span>
+        </div>
+        <p className={cx(s.mlSpan, s.ml)}>{malayalamSpan(month)}</p>
+        <div className={s.grid}>
+          {WEEKDAYS.map((w, i) => (
+            <div key={w} className={cx(s.dow, i === 0 && s.dowSun)}>
+              {w.slice(0, 2)}
             </div>
-          ) : r.kind === "mine" ? (
-            <div key={`y${r.entry.id}`} className={cx(s.item, s.mineItem)}>
-              <span className={s.when}>{r.when}</span>
-              <span>
-                <b className={s.mineMark}>{markFor(r.entry.kind)}</b>
-                {r.entry.label}
-              </span>
-            </div>
-          ) : r.kind === "kerala" ? (
-            <div key={`k${r.day}`} className={s.item}>
-              <span className={s.when}>{r.when}</span>
-              <span className={cx(s.ml, r.major && s.majorName)}>
-                {r.names.join(" · ")}
-                <b className={cx(s.tag, s.tagKerala)}>കേരളം</b>
-              </span>
-            </div>
-          ) : (
-            <div key={`b${r.day}`} className={s.item}>
-              <span className={s.when}>{r.when}</span>
-              <span>
-                <b className={cx(s.tag, s.tagLeave)}>Take 1 day off</b>
-                {r.days} days off · {r.label}
-              </span>
-            </div>
-          ),
-        )}
-      </div>
-      <div className={s.legend}>
-        <span>
-          <i className={cx(s.key, s.keyHol)} />
-          Holiday
-        </span>
-        <span>
-          <i className={cx(s.key, s.keyKerala)} />
-          Kerala
-        </span>
-        <span>
-          <i className={cx(s.key, s.keyTrip)} />
-          Sanchari trip
-        </span>
-        <span>
-          <i className={cx(s.key, s.keyWeekend)} />
-          Long weekend
-        </span>
-        <span>
-          <i className={cx(s.key, s.keyLeave)} />1 day off
-        </span>
-        {specialDays.length ? (
+          ))}
+          {cells}
+        </div>
+
+        {/* Holidays and your days, written like a travel diary. */}
+        <div className={cx(s.diary, rows.length > 9 && s.dense, rows.length > 13 && s.denser, rows.length > 8 && s.twoCol)}>
+          {rows.length === 0 ? <p className={s.quiet}>No public holidays this month. Weekends are for the hills.</p> : null}
+          {rows.map((r) =>
+            r.kind === "holiday" ? (
+              <p key={`h${r.day}`} className={cx(s.line, r.trip && s.lineTrip)}>
+                <b className={s.when}>{r.when}</b>
+                <span>
+                  {r.names.join(" · ")}
+                  {r.trip ? <em className={s.tag}>Sanchari trip</em> : null}
+                  {r.longWeekend ? (
+                    <em className={s.tag}>
+                      {r.longWeekend.days}-day weekend · {r.longWeekend.label}
+                    </em>
+                  ) : null}
+                </span>
+              </p>
+            ) : r.kind === "mine" ? (
+              <p key={`y${r.entry.id}`} className={cx(s.line, s.lineMine)}>
+                <b className={s.when}>{r.when}</b>
+                <span>
+                  {markFor(r.entry.kind)} {r.entry.label}
+                </span>
+              </p>
+            ) : r.kind === "kerala" ? (
+              <p key={`k${r.day}`} className={cx(s.line, s.lineKerala)}>
+                <b className={s.when}>{r.when}</b>
+                <span>
+                  <span className={cx(s.ml, r.major && s.majorName)}>{r.names.join(" · ")}</span>
+                  <em className={s.tag}>Kerala</em>
+                </span>
+              </p>
+            ) : (
+              <p key={`b${r.day}`} className={cx(s.line, s.lineLeave)}>
+                <b className={s.when}>{r.when}</b>
+                <span>
+                  Take a day off: {r.days} days free <em className={s.tag}>{r.label}</em>
+                </span>
+              </p>
+            ),
+          )}
+        </div>
+        <div className={s.legend}>
           <span>
-            <i className={cx(s.key, s.keyMine)} />
-            Your day
+            <i className={cx(s.key, s.keyHol)} />
+            Holiday
           </span>
-        ) : null}
-      </div>
+          <span>
+            <i className={cx(s.key, s.keyKerala)} />
+            Kerala
+          </span>
+          <span>
+            <i className={cx(s.key, s.keyTrip)} />
+            Sanchari trip
+          </span>
+          <span>
+            <i className={cx(s.key, s.keyWeekend)} />
+            Long weekend
+          </span>
+          <span>
+            <i className={cx(s.key, s.keyLeave)} />1 day off
+          </span>
+          {specialDays.length ? (
+            <span>
+              <i className={cx(s.key, s.keyMine)} />
+              Your day
+            </span>
+          ) : null}
+        </div>
       </div>
     </div>
   );

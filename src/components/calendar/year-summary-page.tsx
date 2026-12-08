@@ -3,6 +3,7 @@ import { CALENDAR_YEAR } from "@/lib/calendar-2027";
 import type { SummarySection } from "@/lib/year-summary";
 import type { CalendarLayout } from "./month-card";
 import "@fontsource-variable/noto-sans-malayalam";
+import "@fontsource/caveat/600.css";
 import s from "./year-summary-page.module.css";
 
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
@@ -43,14 +44,29 @@ export const YearSummaryPage = forwardRef<
   const columns = splitColumns(sections, count);
   return (
     <div ref={ref} className={cx(s.page, s[layout], lines <= 36 && s.roomy)} role="img" aria-label={`${title}, ${CALENDAR_YEAR}`}>
-      <header className={s.head}>
-        <span className={s.year}>{CALENDAR_YEAR}</span>
-        <h2 className={s.title}>{title}</h2>
+      <header className={s.pass}>
+        <span className={s.route}>
+          <b>MAA</b>
+          <small>Chennai</small>
+        </span>
+        <span className={s.plane} aria-hidden="true">
+          ✈
+        </span>
+        <span className={s.route}>
+          <b>{CALENDAR_YEAR}</b>
+          <small>{title}</small>
+        </span>
         {showLogo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/calendar/logo-lagoon.svg" alt="Sanchari Chennai" className={s.logo} />
+          <img src="/calendar/logo-cream.svg" alt="Sanchari Chennai" className={s.logo} />
         ) : null}
       </header>
+      <h2 className={s.title}>{title}</h2>
+      <span className={s.stamp} aria-hidden="true">
+        <small>Sanchari Chennai</small>
+        <b>{CALENDAR_YEAR}</b>
+        <small>Travel with nature</small>
+      </span>
       <div className={s.columns} style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
         {columns.map((column, c) => (
           <div key={c} className={s.column}>

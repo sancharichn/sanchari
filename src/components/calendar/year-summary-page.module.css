@@ -16,14 +16,24 @@
 .phone,
 .desk,
 .wall { box-sizing: border-box; }
-.head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid #1d1a15; }
-.year { font-size: 40px; font-weight: 800; font-stretch: 90%; letter-spacing: -2px; line-height: 0.8; }
-.title { margin: 0; flex: 1; font-size: 16px; font-weight: 800; line-height: 1.1; }
-.logo { width: 54px; height: auto; align-self: center; }
+.page { position: relative; }
+.pass { display: flex; align-items: center; gap: 12px; margin: -26px -20px 0; padding: 12px 20px 10px; background: #0f3b3a; color: #f6f1e6; border-bottom: 2px dashed rgb(15 59 58 / 35%); }
+.desk .pass { margin: -20px -24px 0; padding: 10px 24px 9px; }
+.wall .pass { margin: -40px -36px 0; padding: 18px 36px 14px; }
+.route { display: flex; flex-direction: column; line-height: 1; }
+.route b { font-size: 22px; font-weight: 800; letter-spacing: 0.03em; }
+.route small { margin-top: 3px; font-size: 6.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
+.plane { font-size: 14px; color: #f2c96a; }
+.logo { margin-left: auto; width: 56px; height: auto; }
+.title { max-width: calc(100% - 150px); margin: 12px 0 0; font-family: "Caveat", cursive; font-size: 30px; font-weight: 600; line-height: 1; color: #1d1a15; }
+.wall .title { font-size: 40px; }
+.stamp { position: absolute; z-index: 2; right: 88px; top: 18px; background: rgb(245 239 227 / 92%); display: grid; place-items: center; align-content: center; width: 66px; height: 66px; border: 2px solid rgb(31 122 112 / 75%); border-radius: 50%; box-shadow: inset 0 0 0 3px #f5efe3, inset 0 0 0 4px rgb(31 122 112 / 60%); color: #1f7a70; text-align: center; transform: rotate(-12deg); opacity: 0.85; }
+.stamp b { font-size: 13px; font-weight: 800; line-height: 1.1; }
+.stamp small { max-width: 52px; font-size: 5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2; }
+.desk .stamp { top: 12px; right: 100px; width: 58px; height: 58px; }
+.wall .stamp { top: 26px; right: 130px; width: 84px; height: 84px; }
 .columns { flex: 1; min-height: 0; margin-top: 10px; display: grid; column-gap: 16px; align-items: start; font-size: 7.4px; line-height: 1.35; }
 .wall .columns { font-size: 8.6px; column-gap: 20px; }
-.wall .title { font-size: 20px; }
-.wall .year { font-size: 52px; }
 .column { min-width: 0; }
 .column h3 { margin: 7px 0 3px; font-size: 1.15em; font-weight: 800; color: #a8361b; text-transform: uppercase; letter-spacing: 0.06em; }
 .column h3:first-child { margin-top: 0; }

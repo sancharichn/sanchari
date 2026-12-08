@@ -1,123 +1,157 @@
 /*
- * The Sanchari 2027 calendar month: a Swiss layout after Vignelli's Stendig calendar (big photo, giant
- * month number) on cream paper, with round day marks. A 360 × 780 phone screen, exported at 3× (1080 × 2340).
+ * The Sanchari 2027 calendar month. The photo fills the page; the month sits on a frosted glass pane
+ * (like the website), headed by a boarding pass (Chennai → the month), with a passport stamp on the
+ * photo and the holidays written like a travel diary.
+ *
+ * Sizes: phone 360 × 780 (wallpaper, saved at 3×), desk 648 × 432 (9 × 6 in), wall 595 × 842 (A4).
+ * html-to-image can't draw backdrop-filter, so the glass is a tinted gradient that reads as frosted.
  */
-.phone {
-  --paper: #f5efe3;
-  --ink: #1d1a15;
-  --muted: #5f584b;
-  --rule: #ddd2bf;
-  --red: #a8361b;
-  --redFill: #c4452a;
-  --gold: #f2b33d;
-  --trip: #4fc4b6;
-  --tripInk: #052e2b;
-  --band: #e9dec9;
-  --bandBridge: #efe7d8;
-  width: 360px;
-  height: 780px;
+.page {
+  --cream: #f6f1e6;
+  --muted: rgb(246 241 230 / 70%);
+  --gold: #f2c96a;
+  --hol: #c4452a;
+  --kerala: #ffb39b;
+  --trip: #5fd6c8;
+  --mine: #d9a6ff;
+  --ink: #0f1d1e;
   position: relative;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
+  isolation: isolate;
+  background: #0b1416;
+  color: var(--cream);
   font-family: "Archivo Variable", "Archivo", system-ui, sans-serif;
   text-align: left;
   letter-spacing: normal;
 }
+.phone { width: 360px; height: 780px; }
+.desk { width: 648px; height: 432px; }
+.wall { width: 595px; height: 842px; }
 .ml { font-family: "Noto Sans Malayalam Variable", "Noto Sans Malayalam", sans-serif; }
 
-.photo { position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden; background: #ddd2bf; }
-.photoImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.brand {
-  display: block;
+.photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(4 12 13 / 38%), transparent 22%); }
+.desk .scrim { background: linear-gradient(90deg, rgb(4 12 13 / 30%), transparent 35%), linear-gradient(180deg, rgb(4 12 13 / 35%), transparent 25%); }
+.logo { position: absolute; top: 16px; left: 18px; width: 64px; height: auto; opacity: 0.9; filter: drop-shadow(0 1px 6px rgb(0 0 0 / 45%)); }
+
+/* Passport stamp */
+.stamp {
   position: absolute;
-  top: 16px;
-  left: 18px;
-  width: 64px;
-  line-height: 0;
-  opacity: 0.9;
-  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.4));
-}
-.brand img { display: block; width: 100%; height: auto; }
-
-.head { display: flex; align-items: flex-end; gap: 12px; padding: 10px 18px 6px; border-bottom: 2px solid var(--ink); }
-.num { font-size: 64px; font-weight: 800; font-stretch: 90%; line-height: 0.78; letter-spacing: -3px; }
-.title { display: flex; flex-direction: column; gap: 1px; padding-bottom: 1px; min-width: 0; }
-.month { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; line-height: 1; }
-.year { font-size: 9px; font-weight: 600; color: var(--muted); letter-spacing: 3px; }
-.mlSpan { font-size: 8px; color: #333333; }
-
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1px; padding: 0 16px; }
-.dow { font-size: 7.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; padding: 6px 0 3px; color: var(--muted); }
-.dowSun { color: var(--red); }
-.cell { position: relative; height: 27px; display: flex; align-items: center; justify-content: center; }
-.blank { visibility: hidden; }
-.n {
-  position: relative;
-  z-index: 1;
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  align-content: center;
+  width: 80px;
+  height: 80px;
+  border: 2.2px solid rgb(246 241 230 / 88%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4.2px rgb(246 241 230 / 75%);
+  color: rgb(246 241 230 / 92%);
+  text-align: center;
+  transform: rotate(-13deg);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 35%));
 }
-.mlDate { position: absolute; z-index: 2; top: 1px; right: 3px; font-size: 6.5px; color: var(--muted); font-weight: 600; }
-.mlDateStart { color: var(--red); font-weight: 800; }
-.sun .n { color: var(--red); }
-.hol .n { background: var(--redFill); color: #ffffff; }
-.kerala .n { box-shadow: inset 0 0 0 1.5px var(--redFill); }
+.stamp b { display: block; margin: 2px 0; font-size: 14px; font-weight: 800; letter-spacing: 0.05em; line-height: 1; }
+.stampRing { display: block; max-width: 62px; font-size: 5.6px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.25; }
+.phone .stamp { top: 22px; right: 20px; }
+.desk .stamp { left: 26px; bottom: 26px; width: 88px; height: 88px; }
+.wall .stamp { top: 30px; right: 30px; width: 104px; height: 104px; }
+.wall .stamp b { font-size: 18px; }
+.wall .stampRing { font-size: 7px; max-width: 80px; }
+
+/* Glass pane */
+.glass {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 10px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgb(70 98 100 / 62%), rgb(9 21 23 / 82%) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 18px 40px rgb(0 0 0 / 35%);
+  overflow: hidden;
+}
+.phone .glass { left: 12px; right: 12px; bottom: 12px; max-height: 480px; }
+.desk .glass { top: 14px; right: 14px; bottom: 14px; width: 326px; }
+.wall .glass { left: 22px; right: 22px; bottom: 22px; zoom: 1.28; max-height: 360px; }
+
+/* Boarding pass header */
+.pass { display: flex; align-items: center; gap: 10px; margin: 0 -12px 6px; padding: 9px 14px 8px; background: rgb(8 40 40 / 88%); border-bottom: 1.5px dashed rgb(246 241 230 / 35%); }
+.route { display: flex; flex-direction: column; line-height: 1; }
+.route b { font-size: 20px; font-weight: 800; letter-spacing: 0.03em; color: var(--cream); }
+.route small { margin-top: 3px; font-size: 6px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.plane { font-size: 13px; color: var(--gold); }
+.gate { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.gate small { font-size: 5.8px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.gate b { font-size: 20px; font-weight: 800; color: var(--gold); }
+.mlSpan { margin: 0 0 3px; font-size: 7px; color: var(--muted); }
+
+/* Date grid */
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1px; }
+.dow { padding-bottom: 3px; font-size: 6.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.dowSun { color: var(--kerala); }
+.cell { position: relative; height: 25px; display: flex; align-items: center; justify-content: center; }
+.blank { visibility: hidden; }
+.n { position: relative; z-index: 1; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--cream); }
+.mlDate { position: absolute; z-index: 2; top: 0; right: 2px; font-size: 5.6px; font-weight: 600; color: rgb(246 241 230 / 55%); }
+.mlDateStart { color: var(--gold); font-weight: 800; }
+.sun .n { color: var(--kerala); }
+.hol .n { background: var(--hol); color: #fff; }
+.kerala .n { box-shadow: inset 0 0 0 1.4px var(--kerala); }
 .major .n { background: var(--gold); color: var(--ink); box-shadow: none; }
-.trip .n { background: var(--trip); color: var(--tripInk); box-shadow: 0 0 0 2px rgba(79, 196, 182, 0.3); }
-.leave .n { border: 1.5px dashed var(--ink); }
-.band { position: absolute; left: 0; right: 0; top: 3px; bottom: 3px; background: var(--band); }
-.bandBridge { background: var(--bandBridge); }
+.trip .n { background: var(--trip); color: #062a27; box-shadow: 0 0 0 2px rgb(95 214 200 / 30%); }
+.leave .n { border: 1.3px dashed rgb(246 241 230 / 85%); }
+.band { position: absolute; left: 0; right: 0; top: 3px; bottom: 3px; background: rgb(255 255 255 / 15%); }
+.bandBridge { background: rgb(255 255 255 / 8%); }
 .bandStart { left: 3px; border-top-left-radius: 99px; border-bottom-left-radius: 99px; }
 .bandEnd { right: 3px; border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
+.mineDot { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--mine); }
 
-.list { margin: 4px 18px 0; border-top: 2px solid var(--ink); padding-top: 4px; display: grid; gap: 1px; font-size: 8.5px; line-height: 1.3; }
-.item { display: grid; grid-template-columns: 46px 1fr; gap: 6px; }
-.when { font-weight: 800; font-size: 8px; }
-.tag { margin: 0 4px; font-size: 6.8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
-.tagTrip { color: #0b6f66; margin-left: 0; }
-.tagWeekend { color: var(--muted); }
-.tagKerala { color: var(--red); }
-.tagLeave { color: var(--ink); margin-left: 0; }
-.majorName { font-weight: 800; }
-.quiet { margin: 0; color: var(--muted); }
+/* Diary: handwritten, on faint ruled lines */
+.diary {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 6px;
+  padding: 2px 0 4px;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(180deg, transparent 0 11.5px, rgb(246 241 230 / 14%) 11.5px 12.5px);
+}
+.line { margin: 0; display: grid; grid-template-columns: 38px 1fr; gap: 4px; font-family: "Caveat", cursive; font-size: 12.5px; font-weight: 600; line-height: 12.5px; color: var(--cream); }
+.line > span { min-width: 0; }
+.when { font-weight: 700; color: var(--gold); white-space: nowrap; }
+.tag { margin-left: 5px; font-family: "Archivo Variable", sans-serif; font-style: normal; font-size: 5.8px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); vertical-align: 1px; }
+.lineTrip > span { color: var(--trip); }
+.lineTrip .tag { color: var(--trip); }
+.lineKerala .ml { font-size: 8.6px; font-weight: 600; color: var(--kerala); }
+.majorName { color: var(--gold) !important; }
+.lineMine > span { color: var(--mine); }
+.lineLeave > span { color: rgb(246 241 230 / 85%); }
+.quiet { margin: 0; font-family: "Caveat", cursive; font-size: 13px; line-height: 12.5px; color: var(--muted); }
 
-.legend { margin: 6px 18px 12px; display: flex; justify-content: space-between; font-size: 7px; color: var(--muted); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgb(246 241 230 / 16%); font-size: 6px; color: var(--muted); }
 .legend span { display: flex; align-items: center; gap: 3px; }
-.key { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.keyHol { background: var(--redFill); }
-.keyKerala { box-shadow: inset 0 0 0 1.2px var(--redFill); }
+.key { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.keyHol { background: var(--hol); }
+.keyKerala { box-shadow: inset 0 0 0 1.2px var(--kerala); }
 .keyTrip { background: var(--trip); }
-.keyWeekend { width: 13px; border-radius: 4px; background: var(--band); }
-.keyLeave { border: 1px dashed var(--ink); }
+.keyWeekend { width: 12px; border-radius: 4px; background: rgb(255 255 255 / 28%); }
+.keyLeave { border: 1px dashed rgb(246 241 230 / 85%); }
+.keyMine { background: var(--mine); }
 
-/* Your own days: a plum dot under the number, and a row in the list. */
-.mineDot { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #7a3b8f; }
-.mineItem { color: #3d1b4a; font-weight: 600; }
-.mineMark { margin-right: 4px; font-weight: 400; }
-.keyMine { background: #7a3b8f; }
+/* Desk: the pane runs full height on the right, so the grid is a touch tighter. */
+.desk .cell { height: 22px; }
+.desk .pass { padding-top: 7px; padding-bottom: 6px; }
+.desk .route b, .desk .gate b { font-size: 18px; }
 
-/* The page under the photo: head, grid, list and legend. */
-.body { flex: 0 0 auto; display: flex; flex-direction: column; }
-
-/* Desk calendar, 9 × 6 in landscape: photo on the left, the month on the right. */
-.desk { width: 648px; height: 432px; flex-direction: row; }
-.desk .photo { flex: 0 0 292px; min-height: 0; }
-.desk .body { flex: 1 1 auto; min-width: 0; padding-top: 4px; }
-.desk .head { padding-top: 12px; }
-.desk .num { font-size: 54px; }
-.desk .cell { height: 25px; }
-.desk .list { flex: 1 1 auto; align-content: start; font-size: 7.6px; }
-.desk .legend { margin-bottom: 9px; }
-
-/* A4 wall calendar: the phone page drawn a fifth bigger under a big photo. */
-.wall { width: 595px; height: 842px; }
-.wall .body { zoom: 1.18; }
+/* Busy months: the diary writes smaller so every line fits. */
+.dense .line { font-size: 11px; line-height: 11px; }
+.dense .lineKerala .ml { font-size: 7.6px; }
+.dense { background-image: repeating-linear-gradient(180deg, transparent 0 10px, rgb(246 241 230 / 14%) 10px 11px); }
+.denser .line { font-size: 10px; line-height: 10px; grid-template-columns: 34px 1fr; }
+.denser .lineKerala .ml { font-size: 7px; }
+.denser .tag { font-size: 5.2px; }
+.denser { background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgb(246 241 230 / 14%) 9px 10px); }
+/* A4 has room for the diary in two columns. */
+.wall .twoCol { columns: 2; column-gap: 14px; background-image: none; }
+.wall .twoCol .line { break-inside: avoid; border-bottom: 1px solid rgb(246 241 230 / 12%); padding-bottom: 1px; }
+.wall .glass { max-height: 410px; }
