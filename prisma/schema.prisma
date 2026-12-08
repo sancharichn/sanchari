@@ -92,6 +92,7 @@ model User {
   paymentsHeld             PaymentEvent[]       @relation("PaymentHeldBy")
   announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
+  calendarDays             CalendarSpecialDay[]
   proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
   placesAdded              PlannerPlace[]
@@ -680,4 +681,18 @@ model TripHandover {
   recordedBy   User     @relation("HandoverRecordedBy", fields: [recordedById], references: [id])
 
   @@index([tripId, paidAt])
+}
+
+/// A member's own days on their Sanchari calendar (birthdays, anniversaries, anything). Repeats yearly.
+model CalendarSpecialDay {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month     Int
+  day       Int
+  label     String
+  kind      String   @default("other")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

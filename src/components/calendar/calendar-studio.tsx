@@ -7,6 +7,8 @@ import { MONTH_NAMES } from "@/lib/calendar-2027";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 import { PhotoPicker } from "./photo-picker";
+import { SpecialDaysEditor } from "./special-days-editor";
+import { useSpecialDays } from "./use-special-days";
 import { WallpaperSheet, canShareFile, phoneKind, type PhoneKind, type Wallpaper } from "./wallpaper-sheet";
 
 const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen
@@ -34,6 +36,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   const cards = useRef<Array<HTMLDivElement | null>>([]);
   const warmed = useRef(false);
   const [sheet, setSheet] = useState<{ wallpaper: Wallpaper; kind: PhoneKind; shared: boolean } | null>(null);
+  const specialDays = useSpecialDays();
 
   useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
 
@@ -115,7 +118,8 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
+      <SpecialDaysEditor days={specialDays.days} onChange={specialDays.update} saveState={specialDays.saveState} />
+      <div className="mt-8 flex flex-wrap gap-3">
         <Button size="lg" onClick={() => void wholeYear()} disabled={busy !== null}>
           <FileDown className="size-5" aria-hidden="true" />
           {busy === "pdf" ? "Making the PDF…" : "Download the year (PDF)"}
