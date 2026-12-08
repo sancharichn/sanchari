@@ -200,6 +200,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
                   setPhotos((current) => current.map((p, i) => (i === m ? index : p)));
                 }}
                 onOwn={(src) => setOwnPhoto(m, src)}
+                signedIn={specialDays.signedIn}
                 onRandom={() => changePhoto(m)}
               />
             </div>

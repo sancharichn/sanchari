@@ -93,6 +93,7 @@ model User {
   announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
   calendarDays             CalendarSpecialDay[]
+  calendarUploads          CalendarUpload[]
   proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
   placesAdded              PlannerPlace[]
@@ -695,4 +696,20 @@ model CalendarSpecialDay {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+/// A photo a member shared for everyone's calendar ("Members' uploads" in the photo picker).
+model CalendarUpload {
+  id           String   @id @default(cuid())
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  mimeType     String
+  data         Bytes
+  thumb        Bytes
+  width        Int
+  height       Int
+  createdAt    DateTime @default(now())
+
+  @@index([uploadedById])
+  @@index([createdAt])
 }

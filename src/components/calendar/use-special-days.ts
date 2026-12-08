@@ -31,6 +31,7 @@ function writeDevice(days: SpecialDay[]) {
 export function useSpecialDays() {
   const [days, setDays] = useState<SpecialDay[]>([]);
   const [saveState, setSaveState] = useState<SaveState>("device");
+  const [isMember, setIsMember] = useState(false);
   const signedIn = useRef(false);
   const timer = useRef<number>();
 
@@ -41,6 +42,7 @@ export function useSpecialDays() {
       .then(async (account) => {
         if (account === null) return;
         signedIn.current = true;
+        setIsMember(true);
         if (account.length === 0 && local.length > 0) {
           const saved = await saveCalendarDays(local);
           setDays(saved.days);
@@ -66,5 +68,5 @@ export function useSpecialDays() {
     }, 600);
   }, []);
 
-  return { days, update, saveState };
+  return { days, update, saveState, signedIn: isMember };
 }

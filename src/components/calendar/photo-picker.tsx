@@ -13,6 +13,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { CalendarPhoto } from "@/lib/calendar-photos";
+import { shareCalendarPhoto } from "@/actions/calendar-uploads";
+import { CALENDAR_UPLOAD_MAX_SIDE, CALENDAR_UPLOAD_THUMB_SIDE } from "@/lib/calendar-upload";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
 /** Choose the photo for one month from the calendar photo folder, or let chance pick. */
@@ -24,6 +26,7 @@ export function PhotoPicker({
   onPick,
   onRandom,
   onOwn,
+  signedIn = false,
 }: {
   monthName: string;
   pool: CalendarPhoto[];
@@ -33,7 +36,10 @@ export function PhotoPicker({
   onRandom: () => void;
   /** A photo of their own, as an address this page can draw (a blob: URL). */
   onOwn: (src: string) => void;
+  /** Members can also share the photo into the "Members' uploads" album. */
+  signedIn?: boolean;
 }) {
+  const [shareIt, setShareIt] = useState(false);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -43,8 +49,22 @@ export function PhotoPicker({
     setNote("Getting your photo ready…");
     try {
       // Big enough for a sharp 1080 × 2340 wallpaper and a print, small enough to stay quick.
-      const { blob } = await shrinkPhoto(file, 2000);
-      onOwn(URL.createObjectURL(blob));
+      const full = await shrinkPhoto(file, CALENDAR_UPLOAD_MAX_SIDE);
+      onOwn(URL.createObjectURL(full.blob));
+      if (shareIt && signedIn) {
+        setNote("Sharing it with members…");
+        const thumb = await shrinkPhoto(file, CALENDAR_UPLOAD_THUMB_SIDE);
+        const form = new FormData();
+        form.set("file", new File([full.blob], "photo", { type: full.blob.type }));
+        form.set("thumb", new File([thumb.blob], "thumb", { type: thumb.blob.type }));
+        form.set("width", String(full.width));
+        form.set("height", String(full.height));
+        const result = await shareCalendarPhoto(form).catch(() => ({ ok: false as const, message: "Sharing didn't work just now." }));
+        if (!result.ok) {
+          setNote(`${result.message} It's on your calendar anyway.`);
+          return;
+        }
+      }
       setNote("");
       setOpen(false);
     } catch {
@@ -121,8 +141,23 @@ export function PhotoPicker({
           </DialogClose>
         </div>
         <p className="mt-2 text-xs text-lichen">
-          Your own photos stay on your device: they&apos;re used to make your calendar here and aren&apos;t uploaded.
+          Your own photos stay on your device: they&apos;re used to make your calendar here and aren&apos;t uploaded
+          {signedIn ? ", unless you tick the box below." : "."}
         </p>
+        {signedIn ? (
+          <label className="mt-2 flex w-fit cursor-pointer items-start gap-2 text-sm text-mist">
+            <input
+              type="checkbox"
+              checked={shareIt}
+              onChange={(e) => setShareIt(e.target.checked)}
+              className="mt-0.5 size-4 accent-[#d8c968]"
+            />
+            <span>
+              Also share it in <b>Members&apos; uploads</b>, so everyone making a Sanchari calendar can use it. Only
+              share photos you took, and ask the people in them first.
+            </span>
+          </label>
+        ) : null}
         {note ? (
           <p role="status" className="mt-1 text-sm text-mist">
             {note}
