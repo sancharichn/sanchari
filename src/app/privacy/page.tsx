@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "What the Sanchari website keeps about you, why, and who can see it.",
 };
 
-const UPDATED = "23 November 2026";
+const UPDATED = "8 December 2026";
 
 const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
@@ -67,6 +67,11 @@ export default function PrivacyPage() {
         <Section id="birthdays" title="Family profiles and birthday wishes">
           <p>You may add family members, optional birthday days and months, and optional photos. We do not collect a birth year for birthday wishes. Adding a birthday enables a private wish to your account email when sending is configured. Family wishes go to the registering adult. Clear the birthday fields to stop future wishes, or remove the family entry.</p>
           <p>Uploaded photos are resized and saved with your profile for personalised birthday cards. Travel preferences and your usual starting area are used to tailor trip recommendations and departure information. Organisers can see these details; they are not listed publicly. Add family details and photos only with their permission, or as their parent or guardian. Payment records, attendance and incident follow-up are restricted to organisers.</p>
+        </Section>
+        <Section id="calendar" title="Your 2027 calendar">
+          <p>Special days you add to the calendar (birthdays, anniversaries and so on) are kept in your browser. When you&apos;re signed in, they&apos;re also saved to your account so they follow you to any phone; they aren&apos;t shown to anyone else.</p>
+          <p>Photos you add from your phone, computer or Google Drive are used in your browser to make your calendar and aren&apos;t uploaded or kept. Art styles are worked out on your device too. If you choose &quot;From your Google Drive&quot;, Google asks your permission first, and the website can open only the photos you pick.</p>
+          <p>If you tick &quot;Also share it in Members&apos; uploads&quot;, that photo is saved on the website and anyone making a Sanchari calendar can use it. Share only photos you took, with the agreement of the people in them. Organisers can take any shared photo down, and you can ask us to remove yours at any time.</p>
         </Section>
         <Section id="sign-in" title="What we get when you sign in">
           <p>
