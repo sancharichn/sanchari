@@ -8,14 +8,24 @@ import { specialDaysIn } from "@/lib/special-days";
 import { ART_STYLES, type ArtStyle } from "@/lib/art-styles";
 import { artwork } from "./artwork";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
-import { MonthCard } from "./month-card";
+import { MonthCard, type CalendarLayout } from "./month-card";
+import { PrintGuide } from "./print-guide";
+import { YearSummaryPage } from "./year-summary-page";
+import { holidaySections, specialDaysSections } from "@/lib/year-summary";
 import { PhotoPicker } from "./photo-picker";
 import type { DrivePickerConfig } from "./drive-picker";
 import { SpecialDaysEditor } from "./special-days-editor";
 import { useSpecialDays } from "./use-special-days";
 import { WallpaperSheet, canShareFile, phoneKind, type PhoneKind, type Wallpaper } from "./wallpaper-sheet";
 
-const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen
+const PIXEL_RATIO = 3; // 360 × 780 → 1080 × 2340, a phone lock screen; prints come out near 216 dpi
+
+/** PDF page sizes in points (1/72 in). */
+const PRINT_SIZES: Record<CalendarLayout, { w: number; h: number; label: string }> = {
+  desk: { w: 648, h: 432, label: "Desk calendar, 9 × 6 in" },
+  wall: { w: 595, h: 842, label: "Wall calendar, A4" },
+  phone: { w: 360, h: 780, label: "Phone screen size" },
+};
 
 function save(dataUrl: string, filename: string) {
   const a = document.createElement("a");
@@ -51,6 +61,10 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     });
   }, []);
   const [showLogo, setShowLogo] = useState(true);
+  const [printSize, setPrintSize] = useState<CalendarLayout>("desk");
+  const [printLayout, setPrintLayout] = useState<CalendarLayout | null>(null);
+  const [printed, setPrinted] = useState<CalendarLayout | null>(null);
+  const printSheet = useRef<HTMLDivElement>(null);
   // Photo-to-artwork style per month, and the redrawn photo once it's ready.
   const [styles, setStyles] = useState<ArtStyle[]>(() => Array.from({ length: 12 }, () => "original"));
   const [styled, setStyled] = useState<Record<string, string>>({});
@@ -79,11 +93,9 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     await new Promise((r) => setTimeout(r, 120));
   }
 
-  const render = useCallback(async (month: number) => {
-    const node = cards.current[month];
-    if (!node) throw new Error("not ready");
+  const capture = useCallback(async (node: HTMLElement, width: number, height: number) => {
     const { toJpeg } = await import("html-to-image");
-    const opts = { pixelRatio: PIXEL_RATIO, quality: 0.9, cacheBust: false, width: 360, height: 780 };
+    const opts = { pixelRatio: PIXEL_RATIO, quality: 0.9, cacheBust: false, width, height };
     // Safari sometimes leaves images out of the first capture; a throwaway first pass fixes it.
     if (!warmed.current) {
       await toJpeg(node, opts).catch(() => null);
@@ -91,6 +103,14 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     }
     return toJpeg(node, opts);
   }, []);
+  const render = useCallback(
+    async (month: number) => {
+      const node = cards.current[month];
+      if (!node) throw new Error("not ready");
+      return capture(node, 360, 780);
+    },
+    [capture],
+  );
 
   /** Opens the phone's Share menu. Returns false when the browser wants a fresh tap first. */
   async function share(wallpaper: Wallpaper, kind: PhoneKind) {
@@ -128,22 +148,43 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
   }
 
   async function wholeYear() {
+    const size = PRINT_SIZES[printSize];
     setBusy("pdf");
+    setPrinted(null);
     try {
       await stylesReady(Array.from({ length: 12 }, (_, m) => m));
+      // Draw the print pages off screen at their own size, then wait for every photo in them.
+      setPrintLayout(printSize);
+      await new Promise((r) => setTimeout(r, 60));
+      const sheet = printSheet.current;
+      if (!sheet) throw new Error("no print sheet");
+      await Promise.all(
+        Array.from(sheet.querySelectorAll("img")).map((img) =>
+          img.complete
+            ? null
+            : new Promise((r) => {
+                img.addEventListener("load", r, { once: true });
+                img.addEventListener("error", r, { once: true });
+              }),
+        ),
+      );
+      const pages = Array.from(sheet.children) as HTMLElement[];
       const { jsPDF } = await import("jspdf");
-      const pdf = new jsPDF({ unit: "pt", format: [360, 780], compress: true });
-      for (let m = 0; m < 12; m++) {
-        setStatus(`Making the PDF: ${MONTH_NAMES[m]}…`);
-        const jpg = await render(m);
-        if (m > 0) pdf.addPage([360, 780], "portrait");
-        pdf.addImage(jpg, "JPEG", 0, 0, 360, 780, undefined, "FAST");
+      const orientation = size.w > size.h ? "landscape" : "portrait";
+      const pdf = new jsPDF({ unit: "pt", format: [size.w, size.h], orientation, compress: true });
+      for (let i = 0; i < pages.length; i++) {
+        setStatus(i < 12 ? `Making the PDF: ${MONTH_NAMES[i]}…` : "Making the PDF: the last pages…");
+        const jpg = await capture(pages[i], size.w, size.h);
+        if (i > 0) pdf.addPage([size.w, size.h], orientation);
+        pdf.addImage(jpg, "JPEG", 0, 0, size.w, size.h, undefined, "FAST");
       }
-      pdf.save("sanchari-calendar-2027.pdf");
-      setStatus("Your 2027 calendar PDF is saved.");
+      pdf.save(`sanchari-calendar-2027-${printSize}.pdf`);
+      setStatus("");
+      setPrinted(printSize);
     } catch {
       setStatus("The PDF didn't work. Try again, or save the months one by one.");
     } finally {
+      setPrintLayout(null);
       setBusy(null);
     }
   }
@@ -162,6 +203,21 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     <div>
       <SpecialDaysEditor days={specialDays.days} onChange={specialDays.update} saveState={specialDays.saveState} />
       <div className="mt-8 flex flex-wrap gap-3">
+        <label className="flex items-center gap-2 text-sm font-semibold text-mist">
+          Print size
+          <select
+            value={printSize}
+            onChange={(e) => setPrintSize(e.target.value as CalendarLayout)}
+            disabled={busy !== null}
+            className="h-12 rounded-lg border border-ridge bg-night px-3 font-normal text-mist"
+          >
+            {(Object.keys(PRINT_SIZES) as CalendarLayout[]).map((key) => (
+              <option key={key} value={key}>
+                {PRINT_SIZES[key].label}
+              </option>
+            ))}
+          </select>
+        </label>
         <Button size="lg" onClick={() => void wholeYear()} disabled={busy !== null}>
           <FileDown className="size-5" aria-hidden="true" />
           {busy === "pdf" ? "Making the PDF…" : "Download the year (PDF)"}
@@ -204,6 +260,8 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
       <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-lichen">
         {status}
       </p>
+
+      {printed ? <PrintGuide size={printed} onClose={() => setPrinted(null)} /> : null}
 
       <ol className="mt-6 grid grid-cols-2 gap-x-2.5 gap-y-10 min-[421px]:gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
         {MONTH_NAMES.map((name, m) => (
@@ -275,6 +333,34 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
           </li>
         ))}
       </ol>
+      {printLayout ? (
+        <div ref={printSheet} aria-hidden="true" className="pointer-events-none fixed left-[-20000px] top-0">
+          {MONTH_NAMES.map((name, m) => (
+            <MonthCard
+              key={name}
+              month={m}
+              photo={photoFor(m)}
+              specialDays={specialDaysIn(specialDays.days, m)}
+              showLogo={showLogo}
+              layout={printLayout}
+            />
+          ))}
+          {specialDays.days.length ? (
+            <YearSummaryPage
+              title="Your special days"
+              sections={specialDaysSections(specialDays.days)}
+              layout={printLayout}
+              showLogo={showLogo}
+            />
+          ) : null}
+          <YearSummaryPage
+            title="Holidays and Sanchari days"
+            sections={holidaySections()}
+            layout={printLayout}
+            showLogo={showLogo}
+          />
+        </div>
+      ) : null}
       {sheet ? (
         <WallpaperSheet
           wallpaper={sheet.wallpaper}

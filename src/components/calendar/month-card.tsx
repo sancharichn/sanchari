@@ -31,11 +31,15 @@ type MonthCardProps = {
   specialDays?: SpecialDay[];
   /** The Sanchari logo at the top of the photo; people can leave it off their own calendar. */
   showLogo?: boolean;
+  /** phone: 360 × 780 wallpaper; desk: 9 × 6 in landscape (648 × 432 pt); wall: A4 portrait (595 × 842 pt). */
+  layout?: CalendarLayout;
 };
+
+export type CalendarLayout = "phone" | "desk" | "wall";
 
 /** One month of the Sanchari 2027 calendar, drawn at phone size (360 × 780). */
 export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function MonthCard(
-  { month, photo, specialDays = [], showLogo = true },
+  { month, photo, specialDays = [], showLogo = true, layout = "phone" },
   ref,
 ) {
   const y = CALENDAR_YEAR;
@@ -91,7 +95,12 @@ export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function Mon
   }
 
   return (
-    <div ref={ref} className={s.phone} role="img" aria-label={`${MONTH_NAMES[month]} ${y} calendar`}>
+    <div
+      ref={ref}
+      className={cx(s.phone, layout === "desk" && s.desk, layout === "wall" && s.wall)}
+      role="img"
+      aria-label={`${MONTH_NAMES[month]} ${y} calendar`}
+    >
       <div className={s.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.photoImg} src={photo} alt="" crossOrigin="anonymous" />
@@ -102,6 +111,7 @@ export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function Mon
           </span>
         ) : null}
       </div>
+      <div className={s.body}>
       <div className={s.head}>
         <span className={s.num}>{String(month + 1).padStart(2, "0")}</span>
         <span className={s.title}>
@@ -189,6 +199,7 @@ export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function Mon
             Your day
           </span>
         ) : null}
+      </div>
       </div>
     </div>
   );

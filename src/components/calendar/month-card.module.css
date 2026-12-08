@@ -104,3 +104,20 @@
 .mineItem { color: #3d1b4a; font-weight: 600; }
 .mineMark { margin-right: 4px; font-weight: 400; }
 .keyMine { background: #7a3b8f; }
+
+/* The page under the photo: head, grid, list and legend. */
+.body { flex: 0 0 auto; display: flex; flex-direction: column; }
+
+/* Desk calendar, 9 × 6 in landscape: photo on the left, the month on the right. */
+.desk { width: 648px; height: 432px; flex-direction: row; }
+.desk .photo { flex: 0 0 292px; min-height: 0; }
+.desk .body { flex: 1 1 auto; min-width: 0; padding-top: 4px; }
+.desk .head { padding-top: 12px; }
+.desk .num { font-size: 54px; }
+.desk .cell { height: 25px; }
+.desk .list { flex: 1 1 auto; align-content: start; font-size: 7.6px; }
+.desk .legend { margin-bottom: 9px; }
+
+/* A4 wall calendar: the phone page drawn a fifth bigger under a big photo. */
+.wall { width: 595px; height: 842px; }
+.wall .body { zoom: 1.18; }
