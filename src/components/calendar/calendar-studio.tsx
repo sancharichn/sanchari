@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, FileDown, ImageDown, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MONTH_NAMES } from "@/lib/calendar-2027";
+import { specialDaysIn } from "@/lib/special-days";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 import { PhotoPicker } from "./photo-picker";
@@ -37,6 +38,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   const warmed = useRef(false);
   const [sheet, setSheet] = useState<{ wallpaper: Wallpaper; kind: PhoneKind; shared: boolean } | null>(null);
   const specialDays = useSpecialDays();
+  const [showLogo, setShowLogo] = useState(true);
 
   useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
 
@@ -134,6 +136,15 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
           Shuffle the photos
         </Button>
       </div>
+      <label className="mt-4 flex w-fit cursor-pointer items-center gap-2.5 text-sm font-semibold text-mist">
+        <input
+          type="checkbox"
+          checked={showLogo}
+          onChange={(e) => setShowLogo(e.target.checked)}
+          className="size-4 accent-[#d8c968]"
+        />
+        Show the Sanchari logo on the photos
+      </label>
       <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-lichen">
         {status}
       </p>
@@ -150,6 +161,8 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
                   }}
                   month={m}
                   photo={pool[photos[m]].full}
+                  specialDays={specialDaysIn(specialDays.days, m)}
+                  showLogo={showLogo}
                 />
               </div>
             </div>

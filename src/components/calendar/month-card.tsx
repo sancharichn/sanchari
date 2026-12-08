@@ -16,6 +16,7 @@ import {
   type Day,
 } from "@/lib/calendar-2027";
 import { KERALA_HOLIDAYS_2027, keralaRows, malayalamDay, malayalamSpan } from "@/lib/malayalam-2027";
+import { markFor, specialDayWhen, type SpecialDay } from "@/lib/special-days";
 import "@fontsource-variable/noto-sans-malayalam";
 import s from "./month-card.module.css";
 
@@ -23,15 +24,29 @@ const runs = longWeekends();
 const bridges = oneDayBridges();
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
 
+type MonthCardProps = {
+  month: number;
+  photo: string;
+  /** Your own days in this month (birthdays, anniversaries…), marked on the grid and listed. */
+  specialDays?: SpecialDay[];
+  /** The Sanchari logo at the top of the photo; people can leave it off their own calendar. */
+  showLogo?: boolean;
+};
+
 /** One month of the Sanchari 2027 calendar, drawn at phone size (360 × 780). */
-export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: string }>(function MonthCard(
-  { month, photo },
+export const MonthCard = forwardRef<HTMLDivElement, MonthCardProps>(function MonthCard(
+  { month, photo, specialDays = [], showLogo = true },
   ref,
 ) {
   const y = CALENDAR_YEAR;
   const first = weekday({ y, m: month, d: 1 });
   const days = daysInMonth(y, month);
-  const rows = [...monthRows(y, month), ...keralaRows(month)].sort((a, b) => a.day - b.day);
+  const rows = [
+    ...monthRows(y, month),
+    ...keralaRows(month),
+    ...specialDays.map((d) => ({ kind: "mine" as const, day: d.day, when: specialDayWhen(d), entry: d })),
+  ].sort((a, b) => a.day - b.day);
+  const mine = new Set(specialDays.map((d) => d.day));
 
   const cells = [];
   for (let i = 0; i < first; i++) cells.push(<div key={`b${i}`} className={cx(s.cell, s.blank)} />);
@@ -55,6 +70,7 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
           bridges.some((b) => sameDay(b.leave, x)) && s.leave,
           kerala && !(key in HOLIDAYS_2027) && s.kerala,
           kerala?.major && s.major,
+          mine.has(d) && s.mine,
         )}
       >
         {span ? (
@@ -69,6 +85,7 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
         ) : null}
         <span className={s.n}>{d}</span>
         <span className={cx(s.mlDate, ml.monthStart && s.mlDateStart)}>{ml.date}</span>
+        {mine.has(d) ? <span className={s.mineDot} /> : null}
       </div>,
     );
   }
@@ -78,10 +95,12 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
       <div className={s.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.photoImg} src={photo} alt="" crossOrigin="anonymous" />
-        <span className={s.brand}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/calendar/logo-cream.svg" alt="Sanchari Chennai" />
-        </span>
+        {showLogo ? (
+          <span className={s.brand}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/calendar/logo-cream.svg" alt="Sanchari Chennai" />
+          </span>
+        ) : null}
       </div>
       <div className={s.head}>
         <span className={s.num}>{String(month + 1).padStart(2, "0")}</span>
@@ -115,6 +134,14 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
                     {r.longWeekend.days}-day weekend · {r.longWeekend.label}
                   </b>
                 ) : null}
+              </span>
+            </div>
+          ) : r.kind === "mine" ? (
+            <div key={`y${r.entry.id}`} className={cx(s.item, s.mineItem)}>
+              <span className={s.when}>{r.when}</span>
+              <span>
+                <b className={s.mineMark}>{markFor(r.entry.kind)}</b>
+                {r.entry.label}
               </span>
             </div>
           ) : r.kind === "kerala" ? (
@@ -156,6 +183,12 @@ export const MonthCard = forwardRef<HTMLDivElement, { month: number; photo: stri
         <span>
           <i className={cx(s.key, s.keyLeave)} />1 day off
         </span>
+        {specialDays.length ? (
+          <span>
+            <i className={cx(s.key, s.keyMine)} />
+            Your day
+          </span>
+        ) : null}
       </div>
     </div>
   );
