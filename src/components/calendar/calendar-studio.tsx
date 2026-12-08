@@ -38,6 +38,15 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   const warmed = useRef(false);
   const [sheet, setSheet] = useState<{ wallpaper: Wallpaper; kind: PhoneKind; shared: boolean } | null>(null);
   const specialDays = useSpecialDays();
+  // A photo someone added themselves for a month (from their device or their Drive), kept in this tab only.
+  const [own, setOwn] = useState<Array<string | null>>(() => Array.from({ length: 12 }, () => null));
+  const setOwnPhoto = useCallback((month: number, src: string | null) => {
+    setOwn((current) => {
+      const old = current[month];
+      if (old?.startsWith("blob:") && old !== src) URL.revokeObjectURL(old);
+      return current.map((p, i) => (i === month ? src : p));
+    });
+  }, []);
   const [showLogo, setShowLogo] = useState(true);
 
   useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
@@ -110,6 +119,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
   }
 
   function changePhoto(month: number) {
+    setOwnPhoto(month, null);
     setPhotos((current) => {
       const unused = pool.map((_, i) => i).filter((n) => !current.includes(n));
       const next = [...current];
@@ -160,7 +170,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
                     cards.current[m] = el;
                   }}
                   month={m}
-                  photo={pool[photos[m]].full}
+                  photo={own[m] ?? pool[photos[m]].full}
                   specialDays={specialDaysIn(specialDays.days, m)}
                   showLogo={showLogo}
                 />
@@ -183,9 +193,13 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
               <PhotoPicker
                 monthName={name}
                 pool={pool}
-                current={photos[m]}
+                current={own[m] ? -1 : photos[m]}
                 disabled={busy !== null}
-                onPick={(index) => setPhotos((current) => current.map((p, i) => (i === m ? index : p)))}
+                onPick={(index) => {
+                  setOwnPhoto(m, null);
+                  setPhotos((current) => current.map((p, i) => (i === m ? index : p)));
+                }}
+                onOwn={(src) => setOwnPhoto(m, src)}
                 onRandom={() => changePhoto(m)}
               />
             </div>

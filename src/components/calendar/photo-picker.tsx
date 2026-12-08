@@ -1,10 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Images, Shuffle } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Images, Shuffle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { CalendarPhoto } from "@/lib/calendar-photos";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 /** Choose the photo for one month from the calendar photo folder, or let chance pick. */
 export function PhotoPicker({
@@ -14,6 +23,7 @@ export function PhotoPicker({
   disabled,
   onPick,
   onRandom,
+  onOwn,
 }: {
   monthName: string;
   pool: CalendarPhoto[];
@@ -21,13 +31,41 @@ export function PhotoPicker({
   disabled?: boolean;
   onPick: (index: number) => void;
   onRandom: () => void;
+  /** A photo of their own, as an address this page can draw (a blob: URL). */
+  onOwn: (src: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function fromDevice(file: File | undefined) {
+    if (!file) return;
+    setNote("Getting your photo ready…");
+    try {
+      // Big enough for a sharp 1080 × 2340 wallpaper and a print, small enough to stay quick.
+      const { blob } = await shrinkPhoto(file, 2000);
+      onOwn(URL.createObjectURL(blob));
+      setNote("");
+      setOpen(false);
+    } catch {
+      setNote("That photo couldn't be opened. Try a JPEG or PNG.");
+    }
+  }
+
   const albums = useMemo(() => Array.from(new Set(pool.map((p) => p.album))), [pool]);
   const [album, setAlbum] = useState<string>("all");
-  const shown = pool.map((photo, index) => ({ photo, index })).filter(({ photo }) => album === "all" || photo.album === album);
+  const shown = pool
+    .map((photo, index) => ({ photo, index }))
+    .filter(({ photo }) => album === "all" || photo.album === album);
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setNote("");
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm" variant="ghost" disabled={disabled} aria-label={`Choose the ${monthName} photo`}>
           <Images className="size-4" aria-hidden="true" />
@@ -38,10 +76,26 @@ export function PhotoPicker({
         <DialogHeader>
           <DialogTitle>Choose your {monthName} photo</DialogTitle>
           <DialogDescription>
-            Every photo in Sanchari&apos;s calendar photo folder. Pick one of yours, or let chance choose.
+            Use one of your own photos, or pick from Sanchari&apos;s calendar photo folder, or let chance choose.
           </DialogDescription>
         </DialogHeader>
         <div className="mt-2 flex flex-wrap items-center gap-3">
+          <Button size="sm" onClick={() => fileInput.current?.click()}>
+            <Upload className="size-4" aria-hidden="true" />
+            From your phone or computer
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => {
+              void fromDevice(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
           {albums.length > 1 ? (
             <label className="flex items-center gap-2 text-sm text-lichen">
               Album
@@ -66,6 +120,14 @@ export function PhotoPicker({
             </Button>
           </DialogClose>
         </div>
+        <p className="mt-2 text-xs text-lichen">
+          Your own photos stay on your device: they&apos;re used to make your calendar here and aren&apos;t uploaded.
+        </p>
+        {note ? (
+          <p role="status" className="mt-1 text-sm text-mist">
+            {note}
+          </p>
+        ) : null}
         <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
           {shown.map(({ photo, index }) => (
             <li key={photo.id}>
@@ -78,7 +140,12 @@ export function PhotoPicker({
                   className="block w-full overflow-hidden rounded-lg border border-ridge focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal aria-pressed:border-signal aria-pressed:ring-2 aria-pressed:ring-signal"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.thumb} alt="" loading="lazy" className="aspect-[3/4] w-full bg-basalt object-cover transition-opacity hover:opacity-80" />
+                  <img
+                    src={photo.thumb}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[3/4] w-full bg-basalt object-cover transition-opacity hover:opacity-80"
+                  />
                 </button>
               </DialogClose>
             </li>
