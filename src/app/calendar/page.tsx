@@ -28,10 +28,12 @@ export default async function CalendarPage() {
       <div className="measure space-y-3 text-lg text-lichen">
         <p>Keep 26 January, 15 August and 2 October free. Those are Sanchari&apos;s one-day trips.</p>
         <p>
-          Make it yours. Press <strong className="text-mist">Photo</strong> under any month to choose a picture from our
-          trips, then save that month as your phone wallpaper or download the whole year to print. Have a favourite shot
-          from a Sanchari trip? Add it to the Sanchari photo Drive and it will be here for you to pick within a few
-          minutes.
+          Make it yours. Add your family&apos;s birthdays, anniversaries and other special days below. Press{" "}
+          <strong className="text-mist">Photo</strong> under any month to choose a picture from our trips, or one of
+          your own from your phone or Google Drive, and turn it into a sketch, watercolour or poster if you like. Then
+          save any month as your phone wallpaper, or download the whole year as a desk or wall calendar and print it
+          at any photo studio or print shop. Have a favourite shot from a Sanchari trip? Add it to the Sanchari photo
+          Drive and it will be here for you to pick within a few minutes.
         </p>
       </div>
       <div className="mt-10">
