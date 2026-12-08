@@ -5,6 +5,8 @@ import { Download, FileDown, ImageDown, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MONTH_NAMES } from "@/lib/calendar-2027";
 import { specialDaysIn } from "@/lib/special-days";
+import { ART_STYLES, type ArtStyle } from "@/lib/art-styles";
+import { artwork } from "./artwork";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 import { PhotoPicker } from "./photo-picker";
@@ -49,8 +51,33 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     });
   }, []);
   const [showLogo, setShowLogo] = useState(true);
+  // Photo-to-artwork style per month, and the redrawn photo once it's ready.
+  const [styles, setStyles] = useState<ArtStyle[]>(() => Array.from({ length: 12 }, () => "original"));
+  const [styled, setStyled] = useState<Record<string, string>>({});
 
   useEffect(() => setPhotos(pickMonthPhotos(pool.length)), [pool.length]);
+
+  const base = useCallback((m: number) => own[m] ?? pool[photos[m]].full, [own, pool, photos]);
+  const styleKey = (m: number) => `${styles[m]}|${base(m)}`;
+  useEffect(() => {
+    for (let m = 0; m < 12; m++) {
+      if (styles[m] === "original") continue;
+      const key = `${styles[m]}|${base(m)}`;
+      void artwork(base(m), styles[m])
+        .then((url) => setStyled((current) => (current[key] === url ? current : { ...current, [key]: url })))
+        .catch(() => setStatus("One photo couldn't be turned into artwork; it stays as a photo."));
+    }
+  }, [styles, base]);
+  const photoFor = (m: number) => (styles[m] === "original" ? base(m) : (styled[styleKey(m)] ?? base(m)));
+  const stylePending = (m: number) => styles[m] !== "original" && !styled[styleKey(m)];
+
+  /** Waits until every styled photo is drawn and on the page, before a wallpaper or the PDF is made. */
+  async function stylesReady(months: number[]) {
+    if (months.every((m) => !stylePending(m))) return;
+    setStatus("Turning your photos into artwork…");
+    await Promise.all(months.map((m) => artwork(base(m), styles[m]).catch(() => null)));
+    await new Promise((r) => setTimeout(r, 120));
+  }
 
   const render = useCallback(async (month: number) => {
     const node = cards.current[month];
@@ -82,6 +109,7 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
     setStatus(`Making your ${MONTH_NAMES[month]} wallpaper…`);
     const filename = `sanchari-2027-${String(month + 1).padStart(2, "0")}-${MONTH_NAMES[month].toLowerCase()}.jpg`;
     try {
+      await stylesReady([month]);
       const url = await render(month);
       const kind = phoneKind();
       const file = kind ? await toFile(url, filename) : null;
@@ -102,6 +130,7 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
   async function wholeYear() {
     setBusy("pdf");
     try {
+      await stylesReady(Array.from({ length: 12 }, (_, m) => m));
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ unit: "pt", format: [360, 780], compress: true });
       for (let m = 0; m < 12; m++) {
@@ -147,6 +176,22 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
           Shuffle the photos
         </Button>
       </div>
+      <label className="mt-4 flex w-fit items-center gap-2.5 text-sm font-semibold text-mist">
+        Photo style for every month
+        <select
+          value={styles.every((st) => st === styles[0]) ? styles[0] : ""}
+          onChange={(e) => e.target.value && setStyles(Array.from({ length: 12 }, () => e.target.value as ArtStyle))}
+          disabled={busy !== null}
+          className="h-10 rounded-lg border border-ridge bg-night px-3 font-normal text-mist"
+        >
+          {styles.every((st) => st === styles[0]) ? null : <option value="">Mixed</option>}
+          {ART_STYLES.map((st) => (
+            <option key={st.value} value={st.value}>
+              {st.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="mt-4 flex w-fit cursor-pointer items-center gap-2.5 text-sm font-semibold text-mist">
         <input
           type="checkbox"
@@ -171,11 +216,16 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
                     cards.current[m] = el;
                   }}
                   month={m}
-                  photo={own[m] ?? pool[photos[m]].full}
+                  photo={photoFor(m)}
                   specialDays={specialDaysIn(specialDays.days, m)}
                   showLogo={showLogo}
                 />
               </div>
+              {stylePending(m) ? (
+                <span className="absolute inset-x-0 top-1/3 mx-auto w-fit rounded-full bg-night/80 px-3 py-1 text-xs font-semibold text-mist">
+                  Making artwork…
+                </span>
+              ) : null}
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <Button
@@ -205,6 +255,22 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
                 drive={drive}
                 onRandom={() => changePhoto(m)}
               />
+              <label className="sr-only" htmlFor={`style-${m}`}>
+                {name} photo style
+              </label>
+              <select
+                id={`style-${m}`}
+                value={styles[m]}
+                onChange={(e) => setStyles((current) => current.map((st, i) => (i === m ? (e.target.value as ArtStyle) : st)))}
+                disabled={busy !== null}
+                className="h-9 max-w-[9.5rem] rounded-lg border border-ridge bg-night px-2 text-sm text-mist"
+              >
+                {ART_STYLES.map((st) => (
+                  <option key={st.value} value={st.value}>
+                    {st.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </li>
         ))}
