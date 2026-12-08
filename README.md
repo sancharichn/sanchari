@@ -74,6 +74,7 @@ Copy `.env.example` to `.env` for local work. On Vercel, add the same keys under
 | `NEXTAUTH_URL` | The site's URL, e.g. `https://sanchari.vercel.app` | Vercel → Domains |
 | `NEXTAUTH_SECRET` | Random secret for signing sessions | `openssl rand -base64 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client for "Sign in with Google" | Google Cloud, see below |
+| `GOOGLE_PICKER_API_KEY`, `GOOGLE_CLOUD_PROJECT_NUMBER` | Optional: "From your Google Drive" in the calendar photo picker (hidden without them) | Google Cloud, see "Calendar photos from Google Drive" |
 | `ADMIN_EMAIL` | The organiser account | `sanchari.chn@gmail.com` |
 | `INSTAGRAM_HANDLE` | Shown in links | `sanchari.chennai` |
 | `WHATSAPP_GROUP_URL` | Invite link for the "Join our WhatsApp group" button (hidden when empty) | `https://chat.whatsapp.com/…` |
@@ -151,3 +152,17 @@ npm run dev
 | `npm run typecheck` | Type-check |
 | `npm run lint` | Lint |
 | `npm test` | Unit tests (trip accounts and cost sharing, expense splitting, waitlist order, dates and rupees, CSV, gallery URL signing, feedback checks and scoring) |
+
+## Calendar photos from Google Drive
+
+The calendar's photo picker can open each person's own Google Drive (Google's file picker, `drive.file`
+scope: the site can read only the photos they pick, nothing else, and keeps nothing). To turn it on, in the
+same Google Cloud project as Sign in with Google:
+
+1. **APIs & Services → Library**: enable **Google Picker API** and **Google Drive API**.
+2. **Credentials → Create credentials → API key**. Restrict it to **HTTP referrers**
+   `https://sancharichennai.vercel.app/*` (and your own domain), and to the Picker API. Put it in `GOOGLE_PICKER_API_KEY`.
+3. On the **Sign in with Google** OAuth client, add `https://sancharichennai.vercel.app` under
+   **Authorised JavaScript origins**.
+4. **OAuth consent screen → Data access**: add the scope `…/auth/drive.file` (non-sensitive; no Google review).
+5. Copy the **project number** (Cloud console home, "Project info") into `GOOGLE_CLOUD_PROJECT_NUMBER`.

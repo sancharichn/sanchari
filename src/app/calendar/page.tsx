@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageOpening } from "@/components/site/page-opening";
+import { drivePickerConfig } from "@/lib/drive-picker-config";
 import { CalendarStudio } from "@/components/calendar/calendar-studio";
 import { getCalendarPhotoPool } from "@/lib/calendar-photo-pool";
 
@@ -34,7 +35,7 @@ export default async function CalendarPage() {
         </p>
       </div>
       <div className="mt-10">
-        <CalendarStudio pool={pool} />
+        <CalendarStudio pool={pool} drive={drivePickerConfig()} />
       </div>
       <p className="mt-14 text-xs text-lichen">
         Holidays from the Tamil Nadu Government list, G.O.(Ms.) No.613, Public (Miscellaneous) Department, 6 October

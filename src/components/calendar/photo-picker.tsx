@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Images, Shuffle, Upload } from "lucide-react";
+import { HardDrive, Images, Shuffle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,6 +16,7 @@ import type { CalendarPhoto } from "@/lib/calendar-photos";
 import { shareCalendarPhoto } from "@/actions/calendar-uploads";
 import { CALENDAR_UPLOAD_MAX_SIDE, CALENDAR_UPLOAD_THUMB_SIDE } from "@/lib/calendar-upload";
 import { shrinkPhoto } from "@/lib/shrink-photo";
+import { pickFromDrive, type DrivePickerConfig } from "./drive-picker";
 
 /** Choose the photo for one month from the calendar photo folder, or let chance pick. */
 export function PhotoPicker({
@@ -27,6 +28,7 @@ export function PhotoPicker({
   onRandom,
   onOwn,
   signedIn = false,
+  drive = null,
 }: {
   monthName: string;
   pool: CalendarPhoto[];
@@ -38,11 +40,28 @@ export function PhotoPicker({
   onOwn: (src: string) => void;
   /** Members can also share the photo into the "Members' uploads" album. */
   signedIn?: boolean;
+  /** Set when "From your Google Drive" is configured. */
+  drive?: DrivePickerConfig | null;
 }) {
   const [shareIt, setShareIt] = useState(false);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+
+  async function fromDrive() {
+    if (!drive) return;
+    // Google's picker opens over the page; our dialog would sit on top and trap the focus, so close it.
+    setOpen(false);
+    try {
+      const blob = await pickFromDrive(drive);
+      if (!blob) return;
+      setOpen(true);
+      await fromDevice(new File([blob], "drive-photo", { type: blob.type || "image/jpeg" }));
+    } catch {
+      setOpen(true);
+      setNote("Google Drive didn't open. Check pop-ups are allowed, or save the photo to your phone and use the first button.");
+    }
+  }
 
   async function fromDevice(file: File | undefined) {
     if (!file) return;
@@ -104,6 +123,12 @@ export function PhotoPicker({
             <Upload className="size-4" aria-hidden="true" />
             From your phone or computer
           </Button>
+          {drive ? (
+            <Button size="sm" variant="outline" onClick={() => void fromDrive()}>
+              <HardDrive className="size-4" aria-hidden="true" />
+              From your Google Drive
+            </Button>
+          ) : null}
           <input
             ref={fileInput}
             type="file"

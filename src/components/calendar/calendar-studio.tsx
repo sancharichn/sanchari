@@ -8,6 +8,7 @@ import { specialDaysIn } from "@/lib/special-days";
 import { pickMonthPhotos, type CalendarPhoto } from "@/lib/calendar-photos";
 import { MonthCard } from "./month-card";
 import { PhotoPicker } from "./photo-picker";
+import type { DrivePickerConfig } from "./drive-picker";
 import { SpecialDaysEditor } from "./special-days-editor";
 import { useSpecialDays } from "./use-special-days";
 import { WallpaperSheet, canShareFile, phoneKind, type PhoneKind, type Wallpaper } from "./wallpaper-sheet";
@@ -29,7 +30,7 @@ async function toFile(dataUrl: string, filename: string) {
 }
 
 /** Each visitor's own 2027 calendar: random photos, any month as a wallpaper, the year as a PDF. */
-export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
+export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; drive?: DrivePickerConfig | null }) {
   // Same photos on the server and the first render, then a random mix in the browser.
   const [photos, setPhotos] = useState<number[]>(() => Array.from({ length: 12 }, (_, i) => i % pool.length));
   const [busy, setBusy] = useState<string | null>(null);
@@ -201,6 +202,7 @@ export function CalendarStudio({ pool }: { pool: CalendarPhoto[] }) {
                 }}
                 onOwn={(src) => setOwnPhoto(m, src)}
                 signedIn={specialDays.signedIn}
+                drive={drive}
                 onRandom={() => changePhoto(m)}
               />
             </div>
