@@ -14,7 +14,7 @@ export async function GET() {
     const tripInterests = await prisma.tripInterest.findMany({ where: { userId: user.id } });
     const shopOrders = await prisma.shopOrder.findMany({ where: { userId: user.id }, include: { items: true } });
     const requests = await prisma.dataRequest.findMany({ where: { userId: user.id } });
-    const calendarSpecialDays = await prisma.calendarSpecialDay.findMany({ where: { userId: user.id }, select: { month: true, day: true, label: true, kind: true, createdAt: true } });
+    const calendarSpecialDays = await prisma.calendarSpecialDay.findMany({ where: { userId: user.id }, select: { month: true, day: true, label: true, kind: true, own: true, createdAt: true } });
     const calendarSharedPhotos = (await prisma.calendarUpload.findMany({ where: { uploadedById: user.id }, select: { id: true, width: true, height: true, createdAt: true } })).map((p) => ({ ...p, url: `/api/calendar-uploads/${p.id}` }));
     await prisma.dataRequest.create({ data: { userId: user.id, kind: "EXPORT", status: "COMPLETED", resolvedAt: new Date() } });
     return { exportedAt: new Date().toISOString(), profile, registrations, feedback, groupFeedback, cancellations, requests, tripInterests, shopOrders, calendarSpecialDays, calendarSharedPhotos };

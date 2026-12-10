@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, UserPlus, Users, X } from "lucide-react";
+import { addFamilyFromCalendar } from "@/actions/calendar-days";
+import { FAMILY_RELATIONSHIPS } from "@/lib/family";
 import { Button } from "@/components/ui/button";
 import { CALENDAR_YEAR, MONTH_NAMES } from "@/lib/calendar-2027";
 import {
   MAX_LABEL,
   MAX_PER_MONTH,
   SPECIAL_DAY_KINDS,
+  birthdayName,
   cleanSpecialDays,
+  mergeSpecialDays,
   commonDays,
   markFor,
   specialDayLong,
@@ -22,17 +26,51 @@ export type SaveState = "account" | "device" | "saving" | "error";
 /** Add, see and remove your own days: birthdays, anniversaries and anything else worth remembering. */
 export function SpecialDaysEditor({
   days,
+  profileDays = [],
+  onProfileDays,
   onChange,
   saveState,
+  signedIn = false,
+  onProfilePage = false,
 }: {
   days: SpecialDay[];
+  /** Birthdays from the profile: shown, not edited here. */
+  profileDays?: SpecialDay[];
+  onProfileDays?: (days: SpecialDay[]) => void;
   onChange: (days: SpecialDay[]) => void;
   saveState: SaveState;
+  signedIn?: boolean;
+  onProfilePage?: boolean;
 }) {
   const [date, setDate] = useState("");
   const [label, setLabel] = useState("");
   const [kind, setKind] = useState<SpecialDayKind>("birthday");
+  const [own, setOwn] = useState(false);
   const [message, setMessage] = useState("");
+  /** A birthday just added for someone who isn't in the member's family list yet. */
+  const [ask, setAsk] = useState<{ id: string; name: string; month: number; day: number } | null>(null);
+  const [relationship, setRelationship] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function addToFamily() {
+    if (!ask || !relationship) return;
+    setSaving(true);
+    try {
+      const result = await addFamilyFromCalendar({ name: ask.name, relationship, month: ask.month, day: ask.day });
+      setMessage(result.message);
+      if (result.ok) {
+        onProfileDays?.(result.profileDays);
+        // The birthday now comes from the profile; drop the hand-typed copy.
+        onChange(days.filter((d) => d.id !== ask.id));
+        setAsk(null);
+        setRelationship("");
+      }
+    } catch {
+      setMessage("Couldn't add them just now. Try again in a moment.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function add(entry: Omit<SpecialDay, "id">) {
     if (days.filter((d) => d.month === entry.month).length >= MAX_PER_MONTH) {
@@ -41,12 +79,14 @@ export function SpecialDaysEditor({
     }
     const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const next = cleanSpecialDays([...days, { ...entry, id }]);
-    if (next.length === days.length) {
+    if (next.length === days.length || mergeSpecialDays(profileDays, next).length === mergeSpecialDays(profileDays, days).length) {
       setMessage("That day is already on your list.");
       return false;
     }
     onChange(next);
     setMessage(`Added ${entry.label}, ${entry.day} ${MONTH_NAMES[entry.month]}.`);
+    const name = entry.kind === "birthday" ? birthdayName(entry.label) : null;
+    setAsk(signedIn && name ? { id, name, month: entry.month, day: entry.day } : null);
     return true;
   }
 
@@ -57,11 +97,15 @@ export function SpecialDaysEditor({
       setMessage("Choose a date and give the day a name.");
       return;
     }
-    if (add({ month: m - 1, day: d, label: label.trim(), kind })) setLabel("");
+    if (add({ month: m - 1, day: d, label: label.trim(), kind, ...(kind === "anniversary" && own ? { own: true } : {}) })) {
+      setLabel("");
+      setOwn(false);
+    }
   }
 
   const common = commonDays().filter((c) => !days.some((d) => d.label === c.label));
-  const byMonth = MONTH_NAMES.map((name, m) => ({ name, items: days.filter((d) => d.month === m) })).filter((g) => g.items.length);
+  const shown = mergeSpecialDays(profileDays, days);
+  const byMonth = MONTH_NAMES.map((name, m) => ({ name, items: shown.filter((d) => d.month === m) })).filter((g) => g.items.length);
 
   return (
     <section aria-labelledby="special-days-heading" className="rounded-panel border border-ridge bg-basalt/60 p-5 sm:p-6">
@@ -72,6 +116,21 @@ export function SpecialDaysEditor({
         Birthdays, anniversaries, Father&apos;s Day: add the days you want to remember. They appear on their month and on
         the last page of your calendar, up to {MAX_PER_MONTH} a month.
       </p>
+      {profileDays.length ? (
+        <p className="mt-2 flex items-start gap-2 text-sm text-lichen">
+          <Users className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden="true" />
+          <span>
+            Birthdays from your family details are added for you.{" "}
+            {onProfilePage ? (
+              "Change them in Your details below."
+            ) : (
+              <Link href="/profile#details-heading" className="text-mist underline underline-offset-4">
+                Change them on your profile
+              </Link>
+            )}
+          </span>
+        </p>
+      ) : null}
 
       <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end">
         <label className="grid gap-1 text-sm font-semibold text-mist">
@@ -112,7 +171,13 @@ export function SpecialDaysEditor({
             ))}
           </select>
         </label>
-        <Button type="submit" size="lg">
+        {kind === "anniversary" && signedIn ? (
+          <label className="flex items-start gap-2 text-sm text-mist sm:col-span-4">
+            <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} className="mt-1 size-4 accent-[#E6D65C]" />
+            <span>It&apos;s my own anniversary: Sanchari can send us a greeting on the day</span>
+          </label>
+        ) : null}
+        <Button type="submit" size="lg" className={kind === "anniversary" && signedIn ? "sm:col-start-4" : undefined}>
           <Plus className="size-5" aria-hidden="true" />
           Add
         </Button>
@@ -138,6 +203,37 @@ export function SpecialDaysEditor({
         {message}
       </p>
 
+      {ask ? (
+        <div className="mt-2 rounded-xl border border-signal/40 bg-signal/5 p-4">
+          <p className="flex items-center gap-2 font-semibold text-mist">
+            <UserPlus className="size-4 text-signal" aria-hidden="true" />
+            Is {ask.name} family? Add them to your profile
+          </p>
+          <p className="mt-1 text-sm text-lichen">
+            Their birthday stays on every calendar you make, and you can add them to a trip registration in one tap.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <label className="grid gap-1 text-sm font-semibold text-mist">
+              {ask.name} is my
+              <select value={relationship} onChange={(e) => setRelationship(e.target.value)} className="h-10 rounded-lg border border-ridge bg-night px-3 text-mist">
+                <option value="">Choose…</option>
+                {FAMILY_RELATIONSHIPS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button type="button" size="sm" disabled={!relationship || saving} onClick={() => void addToFamily()}>
+              {saving ? "Adding…" : "Add to my family"}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setAsk(null)}>
+              Not now
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {byMonth.length ? (
         <ul className="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
           {byMonth.map((group) => (
@@ -149,7 +245,13 @@ export function SpecialDaysEditor({
                     <span className="min-w-0 truncate text-mist">
                       <span aria-hidden="true">{markFor(d.kind)} </span>
                       <b className="font-semibold">{d.day}</b> · {d.label}
+                      {d.own ? <span className="ml-1 text-xs text-signal">· yours</span> : null}
                     </span>
+                    {d.source === "profile" ? (
+                      <span className="shrink-0 rounded-full border border-ridge px-2 py-0.5 text-[11px] text-lichen" title="From your family details">
+                        Profile
+                      </span>
+                    ) : (
                     <button
                       type="button"
                       onClick={() => {
@@ -161,6 +263,7 @@ export function SpecialDaysEditor({
                     >
                       <X className="size-4" aria-hidden="true" />
                     </button>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -201,7 +201,7 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
 
   return (
     <div>
-      <SpecialDaysEditor days={specialDays.days} onChange={specialDays.update} saveState={specialDays.saveState} />
+      <SpecialDaysEditor days={specialDays.days} profileDays={specialDays.profileDays} onProfileDays={specialDays.setProfileDays} onChange={specialDays.update} saveState={specialDays.saveState} signedIn={specialDays.signedIn} />
       <div className="mt-8 flex flex-wrap gap-3">
         <label className="flex items-center gap-2 text-sm font-semibold text-mist">
           Print size
@@ -275,7 +275,7 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
                   }}
                   month={m}
                   photo={photoFor(m)}
-                  specialDays={specialDaysIn(specialDays.days, m)}
+                  specialDays={specialDaysIn(specialDays.all, m)}
                   showLogo={showLogo}
                 />
               </div>
@@ -340,15 +340,15 @@ export function CalendarStudio({ pool, drive = null }: { pool: CalendarPhoto[]; 
               key={name}
               month={m}
               photo={photoFor(m)}
-              specialDays={specialDaysIn(specialDays.days, m)}
+              specialDays={specialDaysIn(specialDays.all, m)}
               showLogo={showLogo}
               layout={printLayout}
             />
           ))}
-          {specialDays.days.length ? (
+          {specialDays.all.length ? (
             <YearSummaryPage
               title="Your special days"
-              sections={specialDaysSections(specialDays.days)}
+              sections={specialDaysSections(specialDays.all)}
               layout={printLayout}
               showLogo={showLogo}
             />

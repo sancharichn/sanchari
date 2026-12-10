@@ -17,6 +17,8 @@ import { requireUser } from "@/lib/session";
 import { PAYMENT_LABEL } from "@/lib/trips";
 import { PersonalizationForm } from "@/components/members/personalization-form";
 import { MemberJourney } from "@/components/trips/member-journey";
+import { ProfileSpecialDays } from "@/components/members/profile-special-days";
+import { profileSpecialDays } from "@/lib/special-days";
 import { currentStage, memberJourney } from "@/lib/trip-journey";
 
 export const dynamic = "force-dynamic";
@@ -80,6 +82,10 @@ export default async function ProfilePage() {
           Open my calendar
         </Link>
       </section>
+
+      <div className="mt-6">
+        <ProfileSpecialDays profileDays={profileSpecialDays({ birthdayMonth: profile?.birthdayMonth ?? null, birthdayDay: profile?.birthdayDay ?? null }, profile?.familyMembers ?? [])} />
+      </div>
 
       <section aria-labelledby="personalization-heading" className="mt-10 rounded-panel border border-signal/20 bg-[linear-gradient(135deg,rgba(216,201,104,.08),rgba(17,31,34,.72))] p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-[.16em] text-signal">Personalisation</p><h2 id="personalization-heading" className="mt-2 text-2xl font-bold">Shape your Sanchari experience</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-lichen">Choose the outings and pace you enjoy. These choices reorder homepage recommendations and make departure and carpool information more relevant to you.</p><div className="mt-6"><PersonalizationForm defaults={{ preferredTripKinds: profile?.preferredTripKinds ?? [], travelPace: profile?.travelPace ?? null, homeArea: profile?.homeArea ?? null }} /></div></section>
 

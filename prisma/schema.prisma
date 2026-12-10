@@ -696,6 +696,8 @@ model CalendarSpecialDay {
   day       Int
   label     String
   kind      String   @default("other")
+  // The member's own day (say, their wedding anniversary): Sanchari greets them on it.
+  own       Boolean  @default(false)
   createdAt DateTime @default(now())
 
   @@index([userId])

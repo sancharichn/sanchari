@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanSpecialDay, cleanSpecialDays, commonDays, MAX_PER_MONTH, specialDayWhen } from "./special-days";
+import { birthdayName, cleanSpecialDay, cleanSpecialDays, commonDays, MAX_PER_MONTH, mergeSpecialDays, profileSpecialDays, specialDayWhen } from "./special-days";
 
 describe("special days", () => {
   it("cleans entries and rejects impossible dates", () => {
@@ -31,5 +31,24 @@ describe("special days", () => {
 
   it("names the weekday", () => {
     expect(specialDayWhen({ id: "a", month: 2, day: 1, label: "x", kind: "other" })).toBe("Mon 1");
+  });
+
+  it("reads a name out of a birthday label", () => {
+    expect(birthdayName("Ammu's birthday")).toBe("Ammu");
+    expect(birthdayName("Appa birthday")).toBe("Appa");
+    expect(birthdayName("My birthday")).toBeNull();
+    expect(birthdayName("Wedding anniversary")).toBeNull();
+  });
+
+  it("puts profile birthdays on the calendar and drops the same day typed by hand", () => {
+    const profile = profileSpecialDays({ birthdayMonth: 3, birthdayDay: 14 }, [{ id: "f1", name: "Ammu Jose", birthdayMonth: 3, birthdayDay: 1 }, { id: "f2", name: "No Date", birthdayMonth: null, birthdayDay: null }]);
+    expect(profile.map((d) => [d.label, d.month, d.day, d.source])).toEqual([
+      ["Ammu's birthday", 2, 1, "profile"],
+      ["My birthday", 2, 14, "profile"],
+    ].sort((a, b) => (a[2] as number) - (b[2] as number)));
+    const typed = cleanSpecialDays([{ month: 2, day: 1, label: "ammu birthday", kind: "birthday" }, { month: 2, day: 30, label: "Our anniversary", kind: "anniversary", own: true }]);
+    const merged = mergeSpecialDays(profile, typed);
+    expect(merged.map((d) => d.label)).toEqual(["Ammu's birthday", "My birthday", "Our anniversary"]);
+    expect(merged[2].own).toBe(true);
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadCalendarDays, saveCalendarDays } from "@/actions/calendar-days";
-import { cleanSpecialDays, type SpecialDay } from "@/lib/special-days";
+import { cleanSpecialDays, mergeSpecialDays, type SpecialDay } from "@/lib/special-days";
 import type { SaveState } from "./special-days-editor";
 
 const DEVICE_KEY = "sanchari-calendar-special-days";
@@ -30,6 +30,7 @@ function writeDevice(days: SpecialDay[]) {
  */
 export function useSpecialDays() {
   const [days, setDays] = useState<SpecialDay[]>([]);
+  const [profileDays, setProfileDays] = useState<SpecialDay[]>([]);
   const [saveState, setSaveState] = useState<SaveState>("device");
   const [isMember, setIsMember] = useState(false);
   const signedIn = useRef(false);
@@ -43,12 +44,13 @@ export function useSpecialDays() {
         if (account === null) return;
         signedIn.current = true;
         setIsMember(true);
-        if (account.length === 0 && local.length > 0) {
+        setProfileDays(account.profileDays);
+        if (account.days.length === 0 && local.length > 0) {
           const saved = await saveCalendarDays(local);
           setDays(saved.days);
         } else {
-          setDays(account);
-          writeDevice(account);
+          setDays(account.days);
+          writeDevice(account.days);
         }
         setSaveState("account");
       })
@@ -68,5 +70,8 @@ export function useSpecialDays() {
     }, 600);
   }, []);
 
-  return { days, update, saveState, signedIn: isMember };
+  /** Everything the calendar shows: profile birthdays plus the member's own days. */
+  const all = useMemo(() => mergeSpecialDays(profileDays, days), [profileDays, days]);
+
+  return { days, all, profileDays, setProfileDays, update, saveState, signedIn: isMember };
 }

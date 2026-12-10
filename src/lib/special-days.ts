@@ -2,7 +2,17 @@ import { CALENDAR_YEAR, MONTH_NAMES, weekday, type Day } from "@/lib/calendar-20
 
 /** A day someone wants on their own calendar: a birthday, an anniversary or anything else. Repeats yearly. */
 export type SpecialDayKind = "birthday" | "anniversary" | "other";
-export type SpecialDay = { id: string; month: number; day: number; label: string; kind: SpecialDayKind };
+export type SpecialDay = {
+  id: string;
+  month: number;
+  day: number;
+  label: string;
+  kind: SpecialDayKind;
+  /** The member's own day (their anniversary): Sanchari sends them a greeting. */
+  own?: boolean;
+  /** Read from the member's profile (their birthday, their family's): edited there, not in the calendar. */
+  source?: "profile";
+};
 
 export const SPECIAL_DAY_KINDS: { value: SpecialDayKind; label: string; mark: string }[] = [
   { value: "birthday", label: "Birthday", mark: "🎂" },
@@ -34,7 +44,7 @@ export function cleanSpecialDay(raw: unknown): SpecialDay | null {
   if (!Number.isInteger(day) || day < 1 || day > daysIn(month)) return null;
   if (!label) return null;
   const id = typeof r.id === "string" && /^[\w-]{1,40}$/.test(r.id) ? r.id : `${month}-${day}-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 20)}`;
-  return { id, month, day, label, kind };
+  return { id, month, day, label, kind, ...(r.own === true ? { own: true } : {}), ...(r.source === "profile" ? { source: "profile" as const } : {}) };
 }
 
 /** A clean, sorted list without repeats, within the limits. */
@@ -87,4 +97,53 @@ export function commonDays(): Array<Omit<SpecialDay, "id">> {
     { month: 8, day: 5, label: "Teachers' Day", kind: "other" },
     { month: 10, day: 14, label: "Children's Day", kind: "other" },
   ];
+}
+
+/** Lower-case words of a name or label, for matching "Ammu" with "Ammu's birthday". */
+function key(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9\u0d00-\u0d7f]+/g, " ").trim();
+}
+
+/** "Ammu's birthday" → "Ammu"; null when the label doesn't name someone's birthday. */
+export function birthdayName(label: string): string | null {
+  const m = label.trim().match(/^(.+?)(?:'s|’s|s')?\s+(?:birthday|bday|b'day)$/i);
+  const name = m?.[1]?.trim();
+  return name && name.length >= 2 && !/^(my|our)$/i.test(name) ? name : null;
+}
+
+type ProfilePerson = { id: string; name: string; birthdayMonth: number | null; birthdayDay: number | null };
+
+/**
+ * Birthdays from the member's profile (their own and their family's), as calendar days.
+ * Profile months count from 1; calendar months from 0.
+ */
+export function profileSpecialDays(me: { birthdayMonth: number | null; birthdayDay: number | null }, family: ProfilePerson[]): SpecialDay[] {
+  const people = [
+    ...(me.birthdayMonth && me.birthdayDay ? [{ id: "p-me", label: "My birthday", month: me.birthdayMonth, day: me.birthdayDay }] : []),
+    ...family.filter((f) => f.birthdayMonth && f.birthdayDay).map((f) => ({ id: `p-${f.id}`, label: `${f.name.split(" ")[0]}'s birthday`, month: f.birthdayMonth!, day: f.birthdayDay! })),
+  ];
+  return people
+    .map((p) => cleanSpecialDay({ ...p, month: p.month - 1, kind: "birthday", source: "profile" }))
+    .filter((d): d is SpecialDay => d !== null)
+    .sort(byDate);
+}
+
+/** The calendar's full list: profile birthdays first, then the member's own days, without repeats. */
+export function mergeSpecialDays(profile: SpecialDay[], own: SpecialDay[]): SpecialDay[] {
+  const seen = new Set(profile.map((d) => `${d.month}-${d.day}-${key(birthdayName(d.label) ?? d.label)}`));
+  const extra = own.filter((d) => {
+    const k = `${d.month}-${d.day}-${key(birthdayName(d.label) ?? d.label)}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const perMonth = new Map<number, number>();
+  return [...profile, ...extra]
+    .filter((d) => {
+      const n = perMonth.get(d.month) ?? 0;
+      if (n >= MAX_PER_MONTH) return false;
+      perMonth.set(d.month, n + 1);
+      return true;
+    })
+    .sort(byDate);
 }
