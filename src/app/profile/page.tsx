@@ -16,6 +16,8 @@ import { tripPath } from "@/lib/trip-url";
 import { requireUser } from "@/lib/session";
 import { PAYMENT_LABEL } from "@/lib/trips";
 import { PersonalizationForm } from "@/components/members/personalization-form";
+import { MemberJourney } from "@/components/trips/member-journey";
+import { currentStage, memberJourney } from "@/lib/trip-journey";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your trips", robots: { index: false } };
@@ -27,6 +29,8 @@ export default async function ProfilePage() {
   const interests = await prisma.tripInterest.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
   const interestTrips = await prisma.trip.findMany({ where: { id: { in: interests.filter((item) => item.journey.startsWith("trip:")).map((item) => item.journey.slice(5)) } }, select: { id: true, slug: true, title: true } });
   const interestTripMap = new Map(interestTrips.map((trip) => [trip.id, trip]));
+  const answeredTrips = new Set((await prisma.feedbackResponse.findMany({ where: { userId: user.id }, select: { tripId: true } })).map((a) => a.tripId));
+  const interestedTrips = new Set(interests.map((i) => i.journey));
   const notificationPreferences = await prisma.user.findUnique({ where: { id: user.id }, select: { whatsappOptIn: true, whatsappNumber: true, siteNewsOptOut: true } });
   const requests = await prisma.dataRequest.findMany({ where: { userId: user.id, kind: "DELETE" }, orderBy: { createdAt: "desc" }, take: 5 });
   const profileChecks = [
@@ -101,8 +105,19 @@ export default async function ProfilePage() {
           <ul className="mt-6 border-b border-ridge">
             {trips.map((r) => {
               const over = r.trip.status === "COMPLETED";
+              const journey = memberJourney({
+                stage: currentStage(r.trip),
+                meetup: r.trip.kind === "MEETUP",
+                interested: interestedTrips.has(`trip:${r.trip.id}`),
+                registration: { approvalStatus: r.approvalStatus, paymentStatus: r.paymentStatus, seat: r.position?.kind ?? null },
+                feedbackGiven: answeredTrips.has(r.trip.id),
+              });
               const place =
-                r.position?.kind === "waitlist"
+                r.approvalStatus === "PENDING"
+                  ? "Waiting for approval"
+                  : r.approvalStatus === "DECLINED"
+                    ? "Not offered a seat"
+                    : r.position?.kind === "waitlist"
                   ? over
                     ? "Was on the waitlist"
                     : `Waitlist, number ${r.position.place}`
@@ -129,6 +144,7 @@ export default async function ProfilePage() {
                       <StatusBadge status={r.trip.status} />
                     </div>
                   </Link>
+                  <div className="max-w-xl md:px-2"><MemberJourney steps={journey.steps} next={journey.next} compact /></div>
                   <FamilySummary companions={r.companions} />
                   <Link href={`${tripPath(r.trip)}/passport`} className="mb-5 inline-flex text-sm font-semibold text-signal underline-offset-4 hover:underline">
                     Open trip passport

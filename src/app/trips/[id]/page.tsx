@@ -29,9 +29,15 @@ export default async function TripPage({ params }: Params) {
 
   let viewer: TripViewer = null;
   let planningInterest: { partySize: number; note: string | null } | null = null;
+  let feedbackGiven = false;
   if (user) {
-    const [profile, interest] = await Promise.all([getMemberProfile(user.id), trip.interestOpen ? prisma.tripInterest.findUnique({ where: { journey_userId: { journey: `trip:${trip.id}`, userId: user.id } }, select: { partySize: true, note: true } }) : null]);
+    const [profile, interest, answers] = await Promise.all([
+      getMemberProfile(user.id),
+      prisma.tripInterest.findUnique({ where: { journey_userId: { journey: `trip:${trip.id}`, userId: user.id } }, select: { partySize: true, note: true } }),
+      prisma.feedbackResponse.count({ where: { tripId: trip.id, userId: user.id } }),
+    ]);
     planningInterest = interest;
+    feedbackGiven = answers > 0;
     viewer = {
       user,
       profile: {
@@ -46,5 +52,5 @@ export default async function TripPage({ params }: Params) {
     };
   }
 
-  return <TripDetail trip={trip} viewer={viewer} planningInterest={planningInterest} />;
+  return <TripDetail trip={trip} viewer={viewer} planningInterest={planningInterest} feedbackGiven={feedbackGiven} />;
 }

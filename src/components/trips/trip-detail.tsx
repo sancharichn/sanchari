@@ -16,11 +16,13 @@ import { RegistrationPanel } from "./registration-panel";
 import { TripAccounts } from "./trip-accounts";
 import { StatusBadge } from "./trip-status";
 import { InterestForm } from "./interest-form";
+import { MemberJourney } from "./member-journey";
+import { currentStage, memberJourney } from "@/lib/trip-journey";
 
 export type TripViewer = { user: CurrentUser; profile: ProfileDefaults } | null;
 
 /** The whole trip page, given its data. Kept separate from fetching so it can be previewed. */
-export function TripDetail({ trip, viewer, planningInterest = null, now = new Date() }: { trip: TripForPage; viewer: TripViewer; planningInterest?: { partySize: number; note: string | null } | null; now?: Date }) {
+export function TripDetail({ trip, viewer, planningInterest = null, feedbackGiven = false, now = new Date() }: { trip: TripForPage; viewer: TripViewer; planningInterest?: { partySize: number; note: string | null } | null; feedbackGiven?: boolean; now?: Date }) {
   const days = parseItinerary(trip.itinerary);
   const cover = coverPhoto(trip.coverPhotoId, trip.title);
   const started = trip.startDate.getTime() <= now.getTime();
@@ -32,6 +34,16 @@ export function TripDetail({ trip, viewer, planningInterest = null, now = new Da
   const myRegistration = viewer ? (trip.registrations.find((r) => r.userId === viewer.user.id) ?? null) : null;
   const myPlace = myRegistration ? rosterPosition(trip.registrations, trip.maxCapacity, myRegistration.id) : null;
   const travelling = myPlace?.kind === "confirmed";
+
+  const journey = viewer && (myRegistration || planningInterest)
+    ? memberJourney({
+        stage: currentStage(trip),
+        meetup: trip.kind === "MEETUP",
+        interested: Boolean(planningInterest),
+        registration: myRegistration ? { approvalStatus: myRegistration.approvalStatus, paymentStatus: myRegistration.paymentStatus, seat: myPlace?.kind === "confirmed" ? "confirmed" : myPlace?.kind === "waitlist" ? "waitlist" : null } : null,
+        feedbackGiven,
+      })
+    : null;
 
   const showAccounts = Boolean(viewer) && (travelling || isAdmin);
   const feedbackOpen = Boolean(trip.feedbackForm?.isOpen) && isPublicStatus(trip.status);
@@ -146,6 +158,7 @@ export function TripDetail({ trip, viewer, planningInterest = null, now = new Da
         </div>
 
         <aside className="order-first lg:sticky lg:top-24 lg:order-last lg:self-start">
+          {journey ? <MemberJourney steps={journey.steps} next={journey.next} /> : null}
           {feedbackOpen ? (
             <Link
               href={feedbackHref}
