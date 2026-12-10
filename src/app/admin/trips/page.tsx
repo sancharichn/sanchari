@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/trips/trip-status";
+import { currentStage, STAGE_INFO } from "@/lib/trip-journey";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAdminTrips } from "@/lib/admin-queries";
@@ -65,6 +66,7 @@ export default async function AdminTripsPage() {
                   <TableCell className="whitespace-nowrap text-lichen">{formatDateRange(trip.startDate, trip.endDate)}</TableCell>
                   <TableCell>
                     <StatusBadge status={trip.status} />
+                    <p className="mt-1 text-xs text-lichen">{STAGE_INFO[currentStage(trip)].label}</p>
                   </TableCell>
                   <TableCell className="stretch-narrow text-right tabular-nums">
                     {trip.confirmed}/{trip.maxCapacity}

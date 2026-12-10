@@ -27,6 +27,10 @@ import { isPublicStatus, parseItinerary, PAYMENT_LABEL, splitRoster, tripTypeLab
 import { TripEmailButton } from "@/components/admin/trip-email-button";
 import { TripCommunicationPanel } from "@/components/admin/trip-communication-panel";
 import { TripWhatsappPanel } from "@/components/admin/trip-whatsapp-panel";
+import { TripJourneyPanel } from "@/components/admin/trip-journey-panel";
+import { ledgerForTrip } from "@/lib/trip-ledger-data";
+import { paymentNudge, stageWhatsapp } from "@/lib/stage-messages";
+import { currentStage, stageChecks, TRIP_STAGES, type TripStage } from "@/lib/trip-journey";
 
 type Props = {
   trip: AdminTrip;
@@ -38,9 +42,11 @@ type Props = {
   coverChoices?: CoverOption[];
   organisers?: Array<{ id: string; label: string }>;
   instagramConfigured?: boolean;
+  interestCount?: number;
+  siteUrl?: string;
 };
 
-export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedOnly = false, coverChoices = [], organisers = [], instagramConfigured = false }: Props) {
+export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedOnly = false, coverChoices = [], organisers = [], instagramConfigured = false, interestCount = 0, siteUrl = "https://sancharichennai.vercel.app" }: Props) {
   const isMeetup = trip.kind === "MEETUP";
   const { confirmed, waitlisted } = splitRoster(trip.registrations, trip.maxCapacity);
   const roster = [
@@ -67,6 +73,47 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
   const whatsappAudience = Array.from(new Map(whatsappCandidates.map((registration) => [registration.user.id, registration])).values());
   const groupEmailAudience = whatsappAudience.filter((registration) => !registration.user.deletedAt && Boolean(registration.user.email));
   const whatsappReachable = whatsappAudience.filter((registration) => registration.user.whatsappOptIn && !registration.user.deletedAt && /^\+?[1-9]\d{7,14}$/.test((registration.user.whatsappNumber ?? "").replace(/[ ()-]/g, "")));
+
+  const now = Date.now();
+  const stage = currentStage(trip);
+  const itineraryDays = parseItinerary(trip.itinerary);
+  const dueOf = (r: (typeof confirmed)[number]) => {
+    const expected = expectedPayment(trip, r.companions, r.pricingSnapshot);
+    const paid = trip.paymentEvents.filter((p) => p.registrationId === r.id).reduce((n, p) => n + toPaise(p.amount), 0);
+    return expected === null ? 0 : Math.max(0, expected - paid) / 100;
+  };
+  const journeyChecks = stageChecks(stage, {
+    meetup: isMeetup,
+    hasCover: Boolean(trip.coverPhotoId),
+    descriptionLength: trip.description.trim().length,
+    priced: Boolean(trip.adultBudgetEst ?? trip.budgetEst),
+    itineraryDays: itineraryDays.length,
+    interestCount,
+    pendingApprovals: pendingApproval.length,
+    confirmedBookings: confirmed.length,
+    unpaidBookings: pendingPayment.length,
+    whatsappGroup: Boolean(trip.whatsappGroupInviteUrl),
+    unmatchedRides: unresolvedRides.length,
+    openTasks: trip.tasks.filter((task) => !task.completedAt).length,
+    totalTasks: trip.tasks.length,
+    feedbackForm: Boolean(trip.feedbackForm),
+    feedbackOpen: Boolean(trip.feedbackForm?.isOpen),
+    feedbackAnswers: trip._count.responses,
+    notCheckedIn: pendingArrival.length,
+    openIncidents: trip.incidents.filter((incident) => !incident.closedAt).length,
+    expenses: trip.expenses.length,
+    accountsSettled: isMeetup ? true : ledgerForTrip(trip).ledger.settled,
+    started: trip.startDate.getTime() <= now,
+    ended: trip.endDate.getTime() <= now,
+  });
+  const tripUrl = `${siteUrl.replace(/\/$/, "")}${tripPath(trip)}`;
+  const messageTrip = { ...trip, itinerary: itineraryDays };
+  const stageMessages = Object.fromEntries(TRIP_STAGES.map((s) => [s, stageWhatsapp(s, messageTrip, tripUrl)])) as Record<TripStage, string>;
+  const nudges = isMeetup || !["CONFIRMED", "GETTING_READY"].includes(stage) ? [] : pendingPayment.flatMap((r) => {
+    const number = (r.user.whatsappNumber ?? "").replace(/\D/g, "");
+    const due = dueOf(r);
+    return r.user.whatsappOptIn && !r.user.deletedAt && /^[1-9]\d{7,14}$/.test(number) && due > 0 ? [{ name: r.user.name ?? r.user.email, number, text: paymentNudge(r.user.name ?? r.user.email, messageTrip, due, tripUrl) }] : [];
+  });
 
   const initialForm: TripFormValues = {
     title: trip.title,
@@ -124,8 +171,23 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
             {trip.interestOpen ? <Link href={`/admin/trip-interest?tripId=${trip.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Planning interest group</Link> : null}
           </div>
         </div>
-        <StatusSwitcher tripId={trip.id} status={trip.status} />
+        <details className="rounded-panel border border-ridge bg-basalt/60 p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-mist">Set the status by hand</summary>
+          <p className="mt-2 text-xs text-lichen">Usually the trip journey below sets this for you.</p>
+          <div className="mt-3"><StatusSwitcher tripId={trip.id} status={trip.status} /></div>
+        </details>
       </div>
+
+      <TripJourneyPanel
+        tripId={trip.id}
+        stage={stage}
+        checks={journeyChecks}
+        started={trip.startDate.getTime() <= now}
+        ended={trip.endDate.getTime() <= now}
+        whatsapp={stageMessages}
+        nudges={nudges}
+        audience={{ interested: interestCount, travellers: confirmed.filter((r) => r.user.email && !r.user.deletedAt).length }}
+      />
 
       <section aria-labelledby="trip-desk-heading" className="mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3"><div><h2 id="trip-desk-heading" className="stretch-semiwide text-xl font-bold">Trip desk</h2><p className="mt-1 text-sm text-lichen">The few things that need an organiser&apos;s attention.</p></div><p className="text-sm text-lichen">{countTravellers(confirmed)} confirmed of {trip.maxCapacity} seats</p></div>
@@ -152,7 +214,7 @@ export function AdminTripView({ trip, payers, adminId, tab, responses, verifiedO
         lastSent={trip.whatsappGroupInvitesSentAt ? formatDate(trip.whatsappGroupInvitesSentAt) : null}
       />
 
-      <Tabs defaultValue={defaultTab} className="mt-10">
+      <Tabs id="tabs" defaultValue={defaultTab} className="mt-10 scroll-mt-20">
         <TabsList aria-label="Manage this trip" className="flex h-auto w-full flex-wrap justify-start">
           <TabsTrigger value="operations">{isMeetup ? "Run meetup" : "Run trip"}</TabsTrigger>
           <TabsTrigger value="roster">

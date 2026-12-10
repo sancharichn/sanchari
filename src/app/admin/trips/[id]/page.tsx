@@ -22,7 +22,10 @@ export default async function AdminTripPage({ params, searchParams }: Params) {
     getCoverChoices(),
   ]);
   if (!trip) notFound();
-  const organisers = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, name: true, email: true } });
+  const [organisers, interestCount] = await Promise.all([
+    prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, name: true, email: true } }),
+    prisma.tripInterest.count({ where: { journey: `trip:${trip.id}`, user: { deletedAt: null } } }),
+  ]);
 
   return (
     <AdminTripView
@@ -34,6 +37,8 @@ export default async function AdminTripPage({ params, searchParams }: Params) {
       responses={responses}
       verifiedOnly={searchParams.fv === "1"}
       coverChoices={coverChoices}
+      interestCount={interestCount}
+      siteUrl={process.env.NEXTAUTH_URL || undefined}
       instagramConfigured={Boolean(process.env.INSTAGRAM_ACCESS_TOKEN?.trim())}
     />
   );

@@ -84,6 +84,7 @@ export async function getAdminTrips() {
       status: true,
       kind: true,
       interestOpen: true,
+      stage: true,
       maxCapacity: true,
       registrations: { select: { id: true, createdAt: true, partySize: true, approvalStatus: true, paymentStatus: true } },
     },
