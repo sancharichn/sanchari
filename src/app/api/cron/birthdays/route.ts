@@ -6,6 +6,7 @@ import { getBirthdayContacts } from "@/lib/birthday-admin";
 import { gmailConfigured, sendBirthdayEmail } from "@/lib/gmail";
 import { indiaBirthdayDate } from "@/lib/email-content";
 import { prisma } from "@/lib/prisma";
+import { sendSpecialDayEmails } from "@/lib/special-day-emails";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -34,5 +35,10 @@ export async function GET(request: Request) {
       await prisma.birthdayDelivery.update({ where: { id: delivery.id }, data: { status: "REVIEW_REQUIRED" } }); failed++;
     }
   }
-  return NextResponse.json({ sent, skipped, failed, checked: contacts.length });
+  // Calendar special days: reminders for tomorrow's, greetings for members' own days today.
+  const specialDays = await sendSpecialDayEmails(process.env.NEXTAUTH_URL).catch((error) => {
+    console.error("[special-days] failed", error);
+    return { error: true };
+  });
+  return NextResponse.json({ sent, skipped, failed, checked: contacts.length, specialDays });
 }

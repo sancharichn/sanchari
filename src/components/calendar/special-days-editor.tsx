@@ -115,6 +115,7 @@ export function SpecialDaysEditor({
       <p className="mt-1 text-sm text-lichen">
         Birthdays, anniversaries, Father&apos;s Day: add the days you want to remember. They appear on their month and on
         the last page of your calendar, up to {MAX_PER_MONTH} a month.
+        {signedIn ? " We email you a reminder the day before each one." : ""}
       </p>
       {profileDays.length ? (
         <p className="mt-2 flex items-start gap-2 text-sm text-lichen">
