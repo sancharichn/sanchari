@@ -97,7 +97,7 @@ export async function setTripStatus(tripId: string, status: string): Promise<Act
   const now = Date.now();
   if (status === "ONGOING" && trip.startDate.getTime() > now) return fail("A trip can only become ongoing after its calendar start time.");
   if (status === "COMPLETED" && trip.endDate.getTime() > now) return fail("A trip can only be completed after its calendar end time.");
-  const updated = await prisma.trip.updateMany({ where: { id: tripId }, data: { status: status as TripStatus, ...(status === "DRAFT" ? {} : { interestOpen: false }) } });
+  const updated = await prisma.trip.updateMany({ where: { id: tripId }, data: { status: status as TripStatus, stage: null, ...(status === "DRAFT" ? {} : { interestOpen: false }) } });
   if (updated.count === 0) return fail("That trip no longer exists.");
   revalidateTripPages(tripId);
   return done("Status updated.");

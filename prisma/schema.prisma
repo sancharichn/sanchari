@@ -182,6 +182,9 @@ model Trip {
   maxCapacity                Int
   status                     TripStatus           @default(DRAFT)
   interestOpen               Boolean              @default(false)
+  // Where the trip is in its journey (see src/lib/trip-journey.ts). Empty for trips older than stages: read from status.
+  stage                      String?
+  stageChangedAt             DateTime?
   kind                       TripKind             @default(DAY_TRIP)
   // Number of attended meetups or one-day trips required before a member can request this trip.
   minimumPriorEvents         Int                  @default(0)

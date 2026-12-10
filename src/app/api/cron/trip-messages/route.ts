@@ -27,6 +27,8 @@ export async function GET(request: Request) {
     }
     const kind = until === 3 ? "PAYMENT" : until === 1 ? "BRIEFING" : after === 1 && (trip.feedbackForm?.isOpen || !trip.feedbackForm) ? "FEEDBACK" : null;
     if (!kind) continue;
+    // Moving a trip to wrap-up already asked travellers for feedback.
+    if (kind === "FEEDBACK" && (trip.stage === "WRAP_UP" || trip.stage === "CLOSED")) continue;
     for (const r of splitRoster(trip.registrations, trip.maxCapacity).confirmed) {
       if (kind === "PAYMENT" && !["PENDING", "PARTIAL"].includes(r.paymentStatus)) continue;
       let claim;

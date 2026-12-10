@@ -4,6 +4,7 @@ import { gmailConfigured, sendBirthdayEmail } from "@/lib/gmail";
 import { tripPath } from "@/lib/trip-url";
 import type { TripKind } from "@prisma/client";
 import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/lib/site";
+import type { StageEmail } from "@/lib/stage-messages";
 
 type TripEmailData = { id: string; slug: string | null; title: string; location: string; startDate: Date; endDate: Date; kind: TripKind; description?: string | null };
 
@@ -58,4 +59,14 @@ export function announcementHtml(origin: string, subject: string, body: string, 
   const base = origin.replace(/\/$/, "");
   const button = linkPath ? `<p style="margin:26px 0"><a style="display:inline-block;padding:12px 18px;background:#e6d65c;color:#0a0a0a;text-decoration:none;border-radius:6px;font-weight:bold" href="${escapeHtml(base + linkPath)}">${escapeHtml(buttonLabel)}</a></p>` : "";
   return `<div style="background:#102820;color:#f6f4ed;padding:32px;font-family:Arial,sans-serif;max-width:600px"><div style="padding-bottom:22px;border-bottom:1px solid #3d5b4f"><img src="${escapeHtml(base)}/brand/sanchari-logo.svg" width="170" height="56" alt="Sanchari Chennai" style="display:block;width:170px;height:auto"><p style="margin:10px 0 0;color:#e6d65c;letter-spacing:3px;font-size:12px">TRAVEL WITH NATURE</p></div><h1 style="font-size:28px;color:#e6d65c;margin-top:26px">${escapeHtml(subject)}</h1><p style="white-space:pre-line;line-height:1.7;color:#dbe9d7">${escapeHtml(body)}</p>${button}${emailFooter()}<p style="margin-top:16px;font-size:12px;color:#b8c8c2">You get these emails because you're a member of the Sanchari Chennai site. <a href="${escapeHtml(unsubscribe)}" style="color:#e6d65c">Stop news emails</a>. Trip emails for trips you've joined still arrive.</p></div>`;
+}
+
+/** The email a member gets when their trip reaches a new stage (see stage-messages.ts). */
+export async function sendStageEmail(to: string, trip: TripEmailData, origin: string, message: StageEmail) {
+  if (!gmailConfigured()) throw new Error("Gmail is not configured.");
+  const link = `${origin.replace(/\/$/, "")}${tripPath(trip)}${message.button.path}`;
+  const list = message.list?.length ? `<ol style="line-height:1.8;color:#dbe9d7">${message.list.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>` : "";
+  const body = `<h2>${escapeHtml(trip.title)}</h2>${message.paragraphs.map((p) => `<p style="line-height:1.7">${escapeHtml(p)}</p>`).join("")}${list}`;
+  const html = shell(message.subject, body, link).replace(">Open your trip</a>", `>${escapeHtml(message.button.label)}</a>`);
+  await sendBirthdayEmail(to, `${message.subject} · ${trip.title}`, html);
 }
