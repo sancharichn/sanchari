@@ -718,3 +718,12 @@ model CalendarUpload {
   @@index([uploadedById])
   @@index([createdAt])
 }
+
+/// A holiday greeting poster made in the organisers' poster studio, kept so Instagram can fetch it when publishing.
+model PosterImage {
+  id          String   @id @default(cuid())
+  occasion    String
+  data        Bytes
+  createdById String?
+  createdAt   DateTime @default(now())
+}
