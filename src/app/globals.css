@@ -438,9 +438,8 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      linear-gradient(180deg, rgb(7 18 23 / 50%), rgb(6 14 17 / 72%)),
-      url("/covers/jawadhu-hills-camp.jpg") center / cover no-repeat;
+    /* The living sky and ridgelines (SiteBackdrop) sit behind everything now. */
+    background: none;
   }
 
   .mobile-glass-screen,
@@ -624,9 +623,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      linear-gradient(180deg, rgb(5 14 17 / 72%), rgb(5 13 16 / 88%)),
-      url("/covers/jawadhu-hills-camp.jpg") center / cover no-repeat;
+    background: none;
   }
   .mobile-glass-screen {
     width: min(calc(100% - 4rem), 80rem);
@@ -727,3 +724,9 @@
   .hero-visual .hero-story-controls { top: auto; right: auto; bottom: 1rem; left: 1rem; transform: scale(.9); transform-origin: left bottom; }
   .home-hero .hero-content { padding-top: 1rem; padding-bottom: 1rem; }
 }
+
+/* The living background: Chennai's sky and the Ghats on one canvas, and a trail down each page. */
+.site-backdrop { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.site-page-shell { position: relative; }
+.trail-line { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+@media print { .site-backdrop, .trail-line { display: none; } }

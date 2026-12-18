@@ -6,7 +6,9 @@ import { navLinksFor } from "@/components/site/nav-config";
 import { LaunchIntro } from "@/components/site/launch-intro";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { SiteFooter } from "@/components/site/site-footer";
+import { SiteBackdrop } from "@/components/site/site-backdrop";
 import { SiteHeader } from "@/components/site/site-header";
+import { TrailLine } from "@/components/site/trail-line";
 import { INTRO_GATE_SCRIPT } from "@/lib/intro";
 import { getCurrentUserSafe } from "@/lib/session";
 
@@ -47,13 +49,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       {/* On phones the bottom tabs cover the last 4rem, so the page ends above them. */}
       <body className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <SiteBackdrop />
         <LaunchIntro />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         <MotionProvider>
           <SiteHeader user={user} />
-          <div className="site-page-shell flex-1">{children}</div>
+          <div className="site-page-shell flex-1">
+            <TrailLine />
+            {children}
+          </div>
           <SiteFooter />
           <BottomTabs signedIn={Boolean(user)} links={navLinksFor(user?.role === "ADMIN")} />
         </MotionProvider>
