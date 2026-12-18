@@ -10,6 +10,8 @@ const proposalSelect = {
   endDate: true,
   kind: true,
   note: true,
+  mapUrl: true,
+  mapQuery: true,
   status: true,
   organiserNote: true,
   tripId: true,

@@ -6,6 +6,7 @@ import { ClashNotice } from "@/components/planner/clash-notice";
 import { Discussion } from "@/components/planner/discussion";
 import { ImInButton } from "@/components/planner/im-in-button";
 import { OrganiserControls } from "@/components/planner/organiser-controls";
+import { ProposalMap } from "@/components/planner/proposal-map";
 import { WithdrawProposalButton } from "@/components/planner/withdraw-button";
 import { buttonVariants } from "@/components/ui/button";
 import { firstName } from "@/lib/format";
@@ -69,6 +70,14 @@ export default async function ProposalPage({ params }: { params: { id: string } 
               <p className="measure mt-3 whitespace-pre-line leading-relaxed text-mist/90">{p.note}</p>
             </section>
           ) : null}
+
+          <ProposalMap
+            id={p.id}
+            mapUrl={p.mapUrl}
+            mapQuery={p.mapQuery}
+            placeLabel={p.place.region ? `${p.place.name}, ${p.place.region}` : p.place.name}
+            canEdit={mine || user?.role === "ADMIN"}
+          />
 
           {p.organiserNote ? (
             <section aria-labelledby="org-heading" className="mt-8 rounded-panel border border-signal/40 p-5">

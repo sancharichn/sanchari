@@ -18,6 +18,7 @@ import {
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/form";
 import { MONTHS, type ClashCandidate } from "@/lib/planner";
 import { ClashNotice } from "./clash-notice";
+import { MapLinkField } from "./map-link-field";
 import type { PlaceOption } from "@/lib/planner-queries";
 import { KIND_OPTION_LABEL, TRIP_KINDS } from "@/lib/trips";
 
@@ -48,6 +49,7 @@ export function ProposeDialog({
     startDate: "",
     endDate: "",
     note: "",
+    mapUrl: "",
   });
   const placeRunner = useActionRunner();
   const { pending, result, run, fieldErrors, setResult } = useActionRunner();
@@ -215,6 +217,14 @@ export function ProposeDialog({
               candidates={clashCandidates}
             />
           ) : null}
+
+          <MapLinkField
+            id="pp-map"
+            value={values.mapUrl}
+            onChange={(mapUrl) => setValues((v) => ({ ...v, mapUrl }))}
+            placeName={placeList.find((p) => p.id === placeId)?.name ?? (placeId === NEW_PLACE ? newPlace.name : "")}
+            error={err("mapUrl")}
+          />
 
           <Field label="Why this trip? (optional)" htmlFor="pp-note" error={err("note")}>
             <Textarea

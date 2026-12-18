@@ -5,6 +5,7 @@ import { withAudit } from "@/lib/action-audit";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
 import { fromDateInputValue } from "@/lib/format";
 import { MONTHS, commentSchema, organiserUpdateSchema, placeKey, placeSchema, proposalSchema } from "@/lib/planner";
+import { resolveMapsLink } from "@/lib/maps-resolve";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -48,6 +49,8 @@ export async function createProposal(input: unknown): Promise<ActionResult> {
   if (!place) return fail("That place is no longer on the list. Pick another.");
   const mine = await prisma.tripProposal.count({ where: { createdById: user.id, year: v.year } });
   if (mine >= PROPOSALS_PER_YEAR) return fail(`You've made ${PROPOSALS_PER_YEAR} proposals for ${v.year}. Withdraw one to add another.`);
+  const map = v.mapUrl ? await resolveMapsLink(v.mapUrl) : null;
+  if (v.mapUrl && !map) return { ok: false, message: "Check the Google Maps link.", fieldErrors: { mapUrl: MAP_LINK_HELP } };
 
   const proposal = await prisma.tripProposal.create({
     data: {
@@ -58,12 +61,32 @@ export async function createProposal(input: unknown): Promise<ActionResult> {
       kind: v.kind,
       placeId: v.placeId,
       note: v.note,
+      mapUrl: map?.url ?? null,
+      mapQuery: map?.query ?? null,
       createdById: user.id,
     },
     select: { id: true },
   });
   revalidatePath("/planner");
   return done("Your proposal is on the planner. Share it so others can weigh in.", proposal);
+}
+
+const MAP_LINK_HELP = "Paste a Google Maps link: open the place in Google Maps, tap Share, then Copy link.";
+
+/** The proposer (or an organiser) adds, changes or removes the proposal's Google Maps location. */
+export async function setProposalLocation(id: string, mapUrl: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return fail(SIGN_IN);
+  const proposal = await prisma.tripProposal.findUnique({ where: { id: String(id) }, select: { id: true, createdById: true } });
+  if (!proposal) return fail("That proposal no longer exists.");
+  if (proposal.createdById !== user.id && user.role !== "ADMIN") return fail("Only the person who proposed it can change the location.");
+  const raw = String(mapUrl ?? "").trim().slice(0, 800);
+  const map = raw ? await resolveMapsLink(raw) : null;
+  if (raw && !map) return { ok: false, message: "Check the Google Maps link.", fieldErrors: { mapUrl: MAP_LINK_HELP } };
+  await prisma.tripProposal.update({ where: { id: proposal.id }, data: { mapUrl: map?.url ?? null, mapQuery: map?.query ?? null } });
+  revalidatePath(`/planner/${proposal.id}`);
+  revalidatePath("/planner");
+  return done(map ? "Location saved." : "Location removed.");
 }
 
 /** Members can take back their own proposal until organisers have acted on it. */
@@ -156,7 +179,7 @@ export async function makeTripFromProposal(id: string): Promise<ActionResult> {
     const p = await prisma.tripProposal.findUnique({
       where: { id },
       select: {
-        id: true, year: true, month: true, startDate: true, endDate: true, kind: true, note: true, tripId: true,
+        id: true, year: true, month: true, startDate: true, endDate: true, kind: true, note: true, mapUrl: true, tripId: true,
         place: { select: { name: true, region: true } },
         createdBy: { select: { name: true } },
       },
@@ -170,6 +193,7 @@ export async function makeTripFromProposal(id: string): Promise<ActionResult> {
     const proposer = p.createdBy.name ?? "a member";
     const description = [
       p.note,
+      p.mapUrl ? `Location: ${p.mapUrl}` : null,
       `Proposed in the trip planner by ${proposer} for ${MONTHS[p.month - 1]} ${p.year}.${p.startDate ? "" : " Dates to be fixed."}`,
     ].filter(Boolean).join("\n\n");
 

@@ -78,6 +78,12 @@ export const proposalSchema = z
       .max(1000, "Keep the note under 1,000 characters.")
       .optional()
       .transform((v) => (v ? v : null)),
+    mapUrl: z
+      .string()
+      .trim()
+      .max(800, "That link is too long. Use Share → Copy link in Google Maps.")
+      .optional()
+      .transform((v) => (v ? v : null)),
   })
   .superRefine((v, ctx) => {
     if (v.endDate && !v.startDate) {

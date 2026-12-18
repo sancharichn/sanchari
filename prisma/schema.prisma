@@ -586,6 +586,9 @@ model TripProposal {
   placeId       String
   place         PlannerPlace      @relation(fields: [placeId], references: [id], onDelete: Restrict)
   note          String?
+  // A Google Maps link to the spot, and what the map shows for it ("lat,lng" or a place name).
+  mapUrl        String?
+  mapQuery      String?
   status        ProposalStatus    @default(NEW)
   organiserNote String?
   // Set when organisers turn the proposal into a draft trip.

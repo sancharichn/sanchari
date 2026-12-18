@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Hand, MessageCircle, Plus } from "lucide-react";
+import { Hand, MessageCircle, Plus, MapPin } from "lucide-react";
 import { firstName } from "@/lib/format";
 import { KIND_SHORT, MONTHS, PROPOSAL_STATUS_LABEL, whenLabel, type ClashCandidate } from "@/lib/planner";
 import type { PlaceOption, ProposalItem } from "@/lib/planner-queries";
@@ -47,7 +47,10 @@ export function YearBoard({
                       p.status === "NOT_THIS_YEAR" && "border-dashed",
                     )}
                   >
-                    <p className="font-semibold text-mist">{p.place.name}</p>
+                    <p className="flex items-center gap-1.5 font-semibold text-mist">
+                      {p.place.name}
+                      {p.mapUrl ? <MapPin className="size-3.5 shrink-0 text-signal" aria-label="Has a map location" /> : null}
+                    </p>
                     <p className="mt-0.5 text-xs text-lichen">
                       {KIND_SHORT[p.kind]}, {lowerFirst(whenLabel({ year: p.year, month: p.month, start: p.start, end: p.end }))}
                     </p>
