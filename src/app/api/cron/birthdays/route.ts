@@ -6,6 +6,7 @@ import { getBirthdayContacts } from "@/lib/birthday-admin";
 import { gmailConfigured, sendBirthdayEmail } from "@/lib/gmail";
 import { indiaBirthdayDate } from "@/lib/email-content";
 import { prisma } from "@/lib/prisma";
+import { sendMonthlyDigest } from "@/lib/monthly-digest";
 import { sendSpecialDayEmails } from "@/lib/special-day-emails";
 
 export const dynamic = "force-dynamic";
@@ -40,5 +41,10 @@ export async function GET(request: Request) {
     console.error("[special-days] failed", error);
     return { error: true };
   });
-  return NextResponse.json({ sent, skipped, failed, checked: contacts.length, specialDays });
+  // The monthly round-up: the 1st to the 5th, a batch each day until everyone has it.
+  const digest = await sendMonthlyDigest(process.env.NEXTAUTH_URL).catch((error) => {
+    console.error("[digest] failed", error);
+    return { error: true };
+  });
+  return NextResponse.json({ sent, skipped, failed, checked: contacts.length, specialDays, digest });
 }

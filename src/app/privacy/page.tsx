@@ -139,7 +139,7 @@ export default function PrivacyPage() {
             <li>keeping seats and the waitlist in order, and planning who rides with whom</li>
             <li>reaching you about a trip you&apos;ve registered for</li>
             <li>
-              occasional news emails to members about new trips and changes to the site, which you can turn off (see
+              occasional news emails to members about new trips and changes to the site, plus a monthly round-up of trips, planner ideas and your trail passport, which you can turn off (see
               below)
             </li>
             <li>
