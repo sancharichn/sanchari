@@ -16,6 +16,8 @@ import { getCurrentUserSafe } from "@/lib/session";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, whatsappGroupUrl } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
+import { TodayStrip } from "@/components/home/today-strip";
+import { nextTripCountdown, photoOfTheDay, thisWeek } from "@/lib/today";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,8 @@ export default async function HomePage() {
     user ? prisma.user.findUnique({ where: { id: user.id }, select: { preferredTripKinds: true, travelPace: true, homeArea: true, personalizationUpdatedAt: true } }) : null,
     getGroupNumbers(),
   ]);
+  const [nextTrip, week] = await Promise.all([nextTripCountdown(Boolean(user)), thisWeek()]);
+  const todayLabel = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" }).format(new Date());
   // Picked quotes from trip feedback first, topped up with well-rated notes.
   const feedback = [...reviews.map((r) => reviewToCard(r)), ...notes].slice(0, 6);
   const preferredKinds = preferences?.preferredTripKinds ?? [];
@@ -51,6 +55,8 @@ export default async function HomePage() {
         photoCount={albums.reduce((total, album) => total + album.images.length, 0)}
         whatsappUrl={whatsappGroupUrl()}
       />
+
+      <TodayStrip dateLabel={todayLabel} photo={photoOfTheDay(albums)} next={nextTrip} week={week} />
 
       {personalisedUpcoming.length + FEATURED_JOURNEYS.length > 0 ? (
         <Rail id="coming-up" title="Coming up" href="/trips" linkLabel="All trips">

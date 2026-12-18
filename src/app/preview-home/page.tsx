@@ -11,6 +11,7 @@ import { HowToJoin } from "@/components/site/how-to-join";
 import { HowWeTravel } from "@/components/site/how-we-travel";
 import type { TripListItem } from "@/lib/queries";
 import { PersonalTrail } from "@/components/site/personal-trail";
+import { TodayStrip } from "@/components/home/today-strip";
 
 export default function HomePreview() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -19,6 +20,7 @@ export default function HomePreview() {
   return <main id="main" className={homeStyles.home}>
     <p className="container py-3 text-xs text-lichen">Local design preview · sample availability and albums</p>
     <HomeOpening slides={[{ id: "p59", src: "/calendar/photos/59.jpg", alt: "", headline: "Travel with nature." }, { id: photo.id, src: photo.src[1600], alt: photo.alt, headline: "Journeys are better together." }]} signedIn={false} members={148} tripsTogether={23} photoCount={86} whatsappUrl="https://chat.whatsapp.com/preview" />
+    <TodayStrip dateLabel="Friday, 18 December" photo={{ src: "/calendar/photos/33.jpg", alt: "", album: "Skandhagiri sunrise trek", href: "/gallery" }} next={{ title: "Chennai community meetup", location: "Besant Nagar", startDate: new Date(Date.now() + 23 * 86400000 + 5 * 3600000), href: "#", going: 14, seatsLeft: 6, names: ["Ammu", "Prasad", "Harsh", "Divya", "Sneha"] }} week={[{ kind: "open", text: "Registrations opened: Kolli Hills trek", href: "#" }, { kind: "proposal", text: "Anu proposed Kodaikanal for March", href: "#" }, { kind: "talk", text: "7 new comments in the trip planner", href: "#" }, { kind: "feedback", text: "4 members shared trip feedback", href: "#" }]} />
     <Rail id="coming-up" title="Coming up" href="/trips" linkLabel="All trips">{[<TripPoster key="a" trip={trip} />, <TripPoster key="b" trip={{ ...trip, id: "preview-meetup", slug: "meetup", title: "Chennai community meetup", kind: "MEETUP", cover: { ...photo, src: { 480: "/calendar/photos/19.jpg", 960: "/calendar/photos/19.jpg", 1600: "/calendar/photos/19.jpg" } }, startDate: new Date("2027-01-10T00:00:00+05:30"), endDate: new Date("2027-01-10T00:00:00+05:30"), registered: 8, confirmed: 8 }} />, <JourneyPoster key="c" journey={{ ...FEATURED_JOURNEYS[0], images: ["/calendar/photos/53.jpg"] }} />]}</Rail>
     <PersonalTrail name="Mathew Jose" preferences={{ preferredTripKinds: ["STAY_BACK", "TREK"], travelPace: "BALANCED", homeArea: "Velachery", personalizationUpdatedAt: new Date() }} recommendation={trip} />
     
