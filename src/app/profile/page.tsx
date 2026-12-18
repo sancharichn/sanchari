@@ -53,6 +53,11 @@ export default async function ProfilePage() {
           <p className="min-w-0 truncate">{profile?.email ?? user.email}</p>
           <SignOutButton size="sm" />
         </div>
+        <p className="mt-4">
+          <Link href="/trail" className="inline-flex items-center gap-2 rounded-full border border-signal/60 bg-black/30 px-4 py-2 text-sm font-bold text-signal hover:bg-signal hover:text-night">
+            See your trail passport: stamps, places and badges
+          </Link>
+        </p>
       </PageOpening>
       <div className="mobile-glass-screen container py-10 md:py-14">
 

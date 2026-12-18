@@ -14,6 +14,7 @@ import {
   MessageSquare,
   NotebookPen,
   ShoppingBag,
+  Stamp,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/shop": ShoppingBag,
   "/admin": LayoutDashboard,
   "/profile": UserRound,
+  "/trail": Stamp,
   "/signin": UserRound,
 };
 
@@ -47,7 +49,7 @@ export function MobileNav({ links, signedIn, className }: { links: NavLink[]; si
     { href: "/", label: "Home" },
     ...links,
     { href: "/shop", label: "Pickup shop" },
-    signedIn ? { href: "/profile", label: "Your trips and details" } : { href: "/signin", label: "Sign in" },
+    ...(signedIn ? [{ href: "/trail", label: "Your trail passport" }, { href: "/profile", label: "Your trips and details" }] : [{ href: "/signin", label: "Sign in" }]),
   ];
 
   return (
