@@ -93,6 +93,7 @@ model User {
   announcements            Announcement[]
   siteSurvey               SiteSurveyResponse?
   calendarDays             CalendarSpecialDay[]
+  pushSubscriptions        PushSubscription[]
   calendarUploads          CalendarUpload[]
   proposalComments         ProposalComment[]
   proposalVotes            ProposalVote[]
@@ -729,4 +730,18 @@ model PosterImage {
   data        Bytes
   createdById String?
   createdAt   DateTime @default(now())
+}
+
+/// A phone or browser that asked for Sanchari notifications (Web Push).
+model PushSubscription {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+
+  @@index([userId])
 }

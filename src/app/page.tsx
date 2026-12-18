@@ -17,6 +17,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, whatsappGroupUrl } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 import { FEATURED_JOURNEYS } from "@/lib/featured-journeys";
 import { TodayStrip } from "@/components/home/today-strip";
+import { AppSetup } from "@/components/site/app-setup";
 import { nextTripCountdown, photoOfTheDay, thisWeek } from "@/lib/today";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function HomePage() {
       />
 
       <TodayStrip dateLabel={todayLabel} photo={photoOfTheDay(albums)} next={nextTrip} week={week} />
+      {user ? <AppSetup variant="banner" /> : null}
 
       {personalisedUpcoming.length + FEATURED_JOURNEYS.length > 0 ? (
         <Rail id="coming-up" title="Coming up" href="/trips" linkLabel="All trips">

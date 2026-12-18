@@ -83,3 +83,19 @@ export function stageWhatsapp(stage: TripStage, trip: StageTrip, url: string): s
 export function paymentNudge(name: string, trip: StageTrip, due: number, url: string) {
   return `Hi ${name.split(" ")[0]}, a gentle reminder for *${trip.title}* (${formatDateRange(trip.startDate, trip.endDate)}): ${formatINR(due)} is still to be paid. If you've already paid, please share the reference so we can record it. ${url}`;
 }
+
+/** The short phone notification for a stage, and which page of the trip it opens. */
+export function stagePush(stage: TripStage, title: string): { title: string; body: string; path: "" | "/passport" | "/feedback" } | null {
+  switch (stage) {
+    case "REGISTRATION":
+      return { title: "Registrations are open", body: `${title}: request your seat now.`, path: "" };
+    case "CONFIRMED":
+      return { title: "Your seat is confirmed", body: `${title}: see what's next.`, path: "" };
+    case "GETTING_READY":
+      return { title: "Your trip briefing is ready", body: `${title}: meeting point, contacts and packing list.`, path: "/passport" };
+    case "WRAP_UP":
+      return { title: "How was the trip?", body: `${title}: share your feedback in two minutes.`, path: "/feedback" };
+    default:
+      return null;
+  }
+}

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { escapeHtml, indiaBirthdayDate } from "@/lib/email-content";
 import { sendBirthdayEmail } from "@/lib/gmail";
 import { prisma } from "@/lib/prisma";
+import { sendPush } from "@/lib/push";
 import { markFor, profileSpecialDays, mergeSpecialDays, cleanSpecialDays, type SpecialDay } from "@/lib/special-days";
 import { emailFooter } from "@/lib/trip-emails";
 
@@ -70,6 +71,7 @@ export async function sendSpecialDayEmails(origin: string, now = new Date()) {
       const delivery = await claim(`remind:${user.id}:${tomorrow.month + 1}-${tomorrow.day}`, t.getUTCFullYear());
       if (!delivery) skipped++;
       else {
+        await sendPush([user.id], { title: due.length === 1 ? `Tomorrow: ${due[0].label}` : `Tomorrow: ${due.length} special days`, body: due.map((d) => d.label).join(", "), url: "/calendar", tag: "special-days" });
         const mail = reminderEmail(origin, user.name ?? "", due);
         try {
           await sendBirthdayEmail(user.email, mail.subject, mail.html);

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "What the Sanchari website keeps about you, why, and who can see it.",
 };
 
-const UPDATED = "10 December 2026";
+const UPDATED = "18 December 2026";
 
 const linkClass = "text-mist underline underline-offset-4 hover:text-signal";
 
@@ -73,6 +73,9 @@ export default function PrivacyPage() {
           <p>When you&apos;re signed in, we email you a reminder the day before each of your special days. If you mark an anniversary as your own, Sanchari emails you a greeting on the day, and organisers can see that day (its name and date) so they can send a wish. Your family&apos;s days and your other days aren&apos;t shown to anyone else. Remove a day to stop its emails.</p>
           <p>Photos you add from your phone, computer or Google Drive are used in your browser to make your calendar and aren&apos;t uploaded or kept. Art styles are worked out on your device too. If you choose &quot;From your Google Drive&quot;, Google asks your permission first, and the website can open only the photos you pick.</p>
           <p>If you tick &quot;Also share it in Members&apos; uploads&quot;, that photo is saved on the website and anyone making a Sanchari calendar can use it. Share only photos you took, with the agreement of the people in them. Organisers can take any shared photo down, and you can ask us to remove yours at any time.</p>
+        </Section>
+        <Section id="notifications" title="Notifications on your phone">
+          <p>If you turn on notifications, your browser gives us an address to send them to (it doesn&apos;t include your name or number). We use it only for Sanchari news meant for you: registrations opening for a trip you were interested in, your trip&apos;s stages, replies to your trip ideas and reminders for your special days. Turn them off on your profile or in your browser&apos;s settings at any time; deleting your account removes them.</p>
         </Section>
         <Section id="sign-in" title="What we get when you sign in">
           <p>

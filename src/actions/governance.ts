@@ -66,6 +66,7 @@ export async function reviewDataRequest(id: string, status: string, note: string
     await prisma.familyMember.deleteMany({ where: { userId: member.id } });
     await prisma.calendarSpecialDay.deleteMany({ where: { userId: member.id } });
     await prisma.calendarUpload.deleteMany({ where: { uploadedById: member.id } });
+    await prisma.pushSubscription.deleteMany({ where: { userId: member.id } });
     await prisma.staffTrip.deleteMany({ where: { userId: member.id } });
     await prisma.tripRegistration.updateMany({ where: { userId: member.id }, data: { companions: [], vehicleDetails: null, carpoolLocation: null, carpoolChoice: "NONE", carpoolSeats: null } });
     await prisma.notification.updateMany({ where: { userId: member.id }, data: { status: "CANCELLED", error: null } });

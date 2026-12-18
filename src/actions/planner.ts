@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { withAudit } from "@/lib/action-audit";
 import { done, fail, invalid, type ActionResult } from "@/lib/action-result";
-import { fromDateInputValue } from "@/lib/format";
+import { firstName, fromDateInputValue } from "@/lib/format";
 import { MONTHS, commentSchema, organiserUpdateSchema, placeKey, placeSchema, proposalSchema } from "@/lib/planner";
 import { resolveMapsLink } from "@/lib/maps-resolve";
 import { prisma } from "@/lib/prisma";
+import { sendPush } from "@/lib/push";
 import { getCurrentUser } from "@/lib/session";
 
 const SIGN_IN = "Sign in to take part in planning.";
@@ -135,6 +136,12 @@ export async function addProposalComment(proposalId: string, input: unknown): Pr
   const recent = await prisma.proposalComment.count({ where: { userId: user.id, createdAt: { gte: since } } });
   if (recent >= COMMENTS_PER_HOUR) return fail("You've written a lot in the last hour. Take a break and come back.");
   await prisma.proposalComment.create({ data: { proposalId, userId: user.id, body: parsed.data.body } });
+  // Tell the proposer and others in the discussion (not the writer).
+  const thread = await prisma.tripProposal.findUnique({ where: { id: proposalId }, select: { createdById: true, place: { select: { name: true } }, comments: { select: { userId: true } } } });
+  if (thread) {
+    const people = [thread.createdById, ...thread.comments.map((c) => c.userId)].filter((id) => id !== user.id);
+    await sendPush(people, { title: `${firstName(user.name)} on ${thread.place.name}`, body: parsed.data.body.slice(0, 120), url: `/planner/${proposalId}`, tag: `proposal-${proposalId}` });
+  }
   revalidatePath(`/planner/${proposalId}`);
   revalidatePath("/planner");
   return done("Posted.");

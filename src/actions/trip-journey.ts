@@ -9,7 +9,9 @@ import { gmailConfigured } from "@/lib/gmail";
 import { expectedPayment } from "@/lib/operations";
 import { prisma } from "@/lib/prisma";
 import { getAdmin } from "@/lib/session";
-import { STAGE_EMAIL_AUDIENCE, stageEmail } from "@/lib/stage-messages";
+import { sendPush } from "@/lib/push";
+import { STAGE_EMAIL_AUDIENCE, stageEmail, stagePush } from "@/lib/stage-messages";
+import { tripPath } from "@/lib/trip-url";
 import { canEnter, isStage, STAGE_INFO, statusForStage } from "@/lib/trip-journey";
 import { sendStageEmail } from "@/lib/trip-emails";
 import { parseItinerary, splitRoster } from "@/lib/trips";
@@ -42,21 +44,32 @@ export async function moveTripStage(tripId: string, target: string, notify: bool
     let note = "";
     const audience = STAGE_EMAIL_AUDIENCE[target];
     if (notify && audience) {
-      if (!gmailConfigured() || !process.env.NEXTAUTH_URL) note = " Emails weren't sent: Gmail isn't set up on this deployment.";
-      else {
-        const recipients: Array<{ userId: string; email: string; due: number | null }> = [];
-        if (audience === "interested") {
-          const registered = new Set(trip.registrations.map((r) => r.userId));
-          const interests = await prisma.tripInterest.findMany({ where: { journey: `trip:${trip.id}` }, select: { user: { select: { id: true, email: true, deletedAt: true } } } });
-          for (const { user } of interests) if (!user.deletedAt && user.email && !registered.has(user.id)) recipients.push({ userId: user.id, email: user.email, due: null });
-        } else {
-          for (const r of splitRoster(trip.registrations, trip.maxCapacity).confirmed) {
-            if (r.user.deletedAt || !r.user.email) continue;
-            const expected = expectedPayment(trip, r.companions, r.pricingSnapshot);
-            const paid = trip.paymentEvents.filter((p) => p.registrationId === r.id).reduce((n, p) => n + toPaise(p.amount), 0);
-            recipients.push({ userId: r.user.id, email: r.user.email, due: expected === null ? null : Math.max(0, expected - paid) / 100 });
-          }
+      const recipients: Array<{ userId: string; email: string; due: number | null }> = [];
+      if (audience === "interested") {
+        const registered = new Set(trip.registrations.map((r) => r.userId));
+        const interests = await prisma.tripInterest.findMany({ where: { journey: `trip:${trip.id}` }, select: { user: { select: { id: true, email: true, deletedAt: true } } } });
+        for (const { user } of interests) if (!user.deletedAt && user.email && !registered.has(user.id)) recipients.push({ userId: user.id, email: user.email, due: null });
+      } else {
+        for (const r of splitRoster(trip.registrations, trip.maxCapacity).confirmed) {
+          if (r.user.deletedAt || !r.user.email) continue;
+          const expected = expectedPayment(trip, r.companions, r.pricingSnapshot);
+          const paid = trip.paymentEvents.filter((p) => p.registrationId === r.id).reduce((n, p) => n + toPaise(p.amount), 0);
+          recipients.push({ userId: r.user.id, email: r.user.email, due: expected === null ? null : Math.max(0, expected - paid) / 100 });
         }
+      }
+
+      // Phones and browsers with notifications on hear about it once per trip and stage.
+      const pushText = stagePush(target, trip.title);
+      if (pushText && recipients.length) {
+        const first = await prisma.tripMessageDelivery
+          .create({ data: { deliveryKey: `push-stage:${trip.id}:${target}`, recipient: "push", kind: `PUSH_${target}`, status: "SENT" } })
+          .then(() => true)
+          .catch(() => false);
+        if (first) await sendPush(recipients.map((r) => r.userId), { ...pushText, url: `${tripPath(trip)}${pushText.path}`, tag: `trip-${trip.id}` });
+      }
+
+      if (!gmailConfigured() || !process.env.NEXTAUTH_URL) note = recipients.length ? " Emails weren't sent: Gmail isn't set up on this deployment." : " Nobody to email at this stage yet.";
+      else {
         const itinerary = parseItinerary(trip.itinerary);
         let sent = 0, already = 0, failed = 0;
         for (const person of recipients) {

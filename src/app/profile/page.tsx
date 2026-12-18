@@ -18,6 +18,7 @@ import { PAYMENT_LABEL } from "@/lib/trips";
 import { PersonalizationForm } from "@/components/members/personalization-form";
 import { MemberJourney } from "@/components/trips/member-journey";
 import { ProfileSpecialDays } from "@/components/members/profile-special-days";
+import { AppSetup } from "@/components/site/app-setup";
 import { profileSpecialDays } from "@/lib/special-days";
 import { currentStage, memberJourney } from "@/lib/trip-journey";
 
@@ -87,6 +88,10 @@ export default async function ProfilePage() {
           Open my calendar
         </Link>
       </section>
+
+      <div className="mt-6">
+        <AppSetup />
+      </div>
 
       <div className="mt-6">
         <ProfileSpecialDays profileDays={profileSpecialDays({ birthdayMonth: profile?.birthdayMonth ?? null, birthdayDay: profile?.birthdayDay ?? null }, profile?.familyMembers ?? [])} />
